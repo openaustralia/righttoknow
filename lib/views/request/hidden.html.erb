@@ -1,0 +1,17 @@
+<%# Theme copy of the host view, wrapped in the standard row and column. The
+    request page is a nested grid row with a negative left margin, so without
+    this the text touches the screen edge on a phone (#1137). Re-diff against
+    the host on Alaveteli upgrades. %>
+<% @title = _("Request has been removed") %>
+
+<div class="row">
+  <div id="left_column" class="left_column">
+    <h1><%= @title %></h1>
+
+    <p><%= @details %></p>
+
+    <p>
+      <%= render_prominence(@info_request) %>
+    </p>
+  </div>
+</div>
