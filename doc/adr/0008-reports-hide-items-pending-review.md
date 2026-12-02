@@ -50,6 +50,22 @@ general Alaveteli default.
   rebuild. And a collision with a cron run can fail that cron run once, which
   only alerts Sentry after two failures in a row. Sidekiq has to be restarted
   on deploy to know the new job class.
+- **Varnish is purged once the hide has committed.** Right to Know runs Varnish,
+  which keeps anonymous request pages for up to an hour and relies on
+  `NotifyCacheJob` to withdraw them. An administrator's edit to
+  `requester_only` clears it because the admin form saves the change first and
+  then logs an event, and the event's `after_create` hook queues the purge. A
+  report logs its event inside the transaction that also hides the item, and
+  `NotifyCacheJob` is queued immediately rather than after the commit, so that
+  purge can run first and Varnish then fetches and keeps the still public page
+  again. `ReportPendingReview.refresh_soon` queues one more purge after the
+  commit, next to the index job, and `spec/report_auto_hide_spec.rb` checks the
+  order. Two limits remain, both shared with an administrator's own hide. A
+  browser that already has the page can keep it for the rest of the hour,
+  because the host sends `Cache-Control: public, max-age=3600` and the VCL does
+  not rewrite it. And a purge that Sidekiq drops is only caught when the VCL's
+  one-hour cap on cached objects runs out. Whether Cloudflare caches the HTML
+  in front of Varnish is unverified.
 - **The reporter lands on a thank-you page.** The host redirects back to the
   item, which is hidden by then, so a request reporter saw "Request has been
   removed". A recorded report now redirects to

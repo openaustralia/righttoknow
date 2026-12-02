@@ -17,6 +17,22 @@ def indexed_requests_matching(term)
     .map { |result| result[:model].info_request }
 end
 
+# Records, for each Varnish purge job queued while the block runs, whether it was
+# queued inside a real transaction. The host queues its own purge from the event
+# it logs, inside the report's transaction, so it can run before the hide
+# commits and let Varnish cache the still public page again. A purge queued
+# after the commit is the one that matters.
+def purge_jobs_queued_during
+  queued = []
+  allow(NotifyCacheJob).to receive(:perform_later).and_wrap_original do |original, item|
+    transaction = ActiveRecord::Base.connection.current_transaction
+    queued << { item: item, inside_transaction: transaction.joinable? }
+    original.call(item)
+  end
+  yield
+  queued
+end
+
 RSpec.describe InfoRequest do
   include ActiveJob::TestHelper
   include_context 'with a reporter'
@@ -63,6 +79,22 @@ RSpec.describe InfoRequest do
     expect(indexed_requests_matching('zebraquill')).not_to include(request)
   end
 
+  describe 'clearing the Varnish cache' do
+    # There is no Varnish in the specs, and NotifyCacheJob only queues itself
+    # when this global setting is present, so the setting is stubbed.
+    before do
+      allow(AlaveteliConfiguration).to receive(:varnish_hosts)
+        .and_return(['127.0.0.1'])
+    end
+
+    it 'queues a purge for the request after the hide has committed' do
+      queued = purge_jobs_queued_during { info_request.report!(reason, '', reporter) }
+      mine = queued.select { |purge| purge[:item] == info_request }
+
+      expect(mine.last[:inside_transaction]).to be false
+    end
+  end
+
   it 'leaves a request an administrator already restricted alone' do
     info_request.update!(prominence: 'requester_only',
                          prominence_reason: 'Admin reason')
@@ -89,6 +121,22 @@ RSpec.describe Comment do
     expect(comment).to be_hidden
     expect(comment.attention_requested).to be true
     expect(comment).to be_pending_review
+  end
+
+  describe 'clearing the Varnish cache' do
+    # See the matching example for requests above.
+    before do
+      allow(AlaveteliConfiguration).to receive(:varnish_hosts)
+        .and_return(['127.0.0.1'])
+    end
+
+    it 'queues a purge for the annotation after the hide has committed' do
+      queued = purge_jobs_queued_during { comment.report!(reason, '', reporter) }
+      mine = queued.select { |purge| purge[:item] == comment }
+
+      expect(mine).not_to be_empty
+      expect(mine.last[:inside_transaction]).to be false
+    end
   end
 
   it 'queues a search index update' do

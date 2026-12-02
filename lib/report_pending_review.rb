@@ -9,12 +9,20 @@ module ReportPendingReview
   REQUEST_REASON = 'It has been reported and is pending review by an ' \
                    'administrator.'
 
+  # Takes a hidden item out of search and out of Varnish straight away.
+  #
   # The host only updates the search index from a cron job every five minutes,
   # so a hidden item would stay in search results and listings until the next
-  # run. This brings that forward. It waits for the surrounding transaction
-  # to commit so the job sees the hidden item.
-  def self.reindex_soon
+  # run. Varnish keeps anonymous request pages for up to an hour. The host
+  # purges it from the event it logs, which is how an administrator's change to
+  # requester_only clears it, but it queues that purge inside the report's
+  # transaction. It can run before the hide commits, and Varnish then fetches
+  # the still public page and keeps it again. So both are queued once the
+  # transaction has committed. NotifyCacheJob does nothing without
+  # VARNISH_HOSTS, as in development.
+  def self.refresh_soon(item)
     ActiveRecord.after_all_transactions_commit do
+      NotifyCacheJob.perform_later(item)
       ReindexReportedItemJob.perform_later
     end
   end
@@ -30,7 +38,7 @@ module ReportPendingReview
         if %w[normal backpage].include?(read_attribute(:prominence))
           update!(prominence: 'hidden',
                   prominence_reason: REQUEST_REASON)
-          ReportPendingReview.reindex_soon
+          ReportPendingReview.refresh_soon(self)
         end
       end
     end
@@ -45,7 +53,7 @@ module ReportPendingReview
         # an editor, so an anonymous call is left as the host handles it.
         if user && visible?
           hide(editor: user)
-          ReportPendingReview.reindex_soon
+          ReportPendingReview.refresh_soon(self)
         end
       end
     end
