@@ -123,7 +123,7 @@ The entry point the host app requires. It:
   the same name at the same relative path.
 - Prepends this theme's `app/assets/{stylesheets,images,javascripts,fonts}` to
   the asset pipeline paths, so theme assets shadow host assets of the same name.
-- Requires the six patch files below so their monkey-patches load at boot.
+- Requires the seven patch files below so their monkey-patches load at boot.
 - Registers `lib/config/custom-routes.rb` with the host's
   `$alaveteli_route_extensions` so its routes get drawn.
 - Wires FastGettext to check `locale-theme/en` for translations before falling
@@ -143,6 +143,9 @@ reloading in development, per the comment in each file):
   applies. See the Authorities/Jurisdictions tables in `README.md` for the full
   tag scheme — any change to jurisdiction logic should stay consistent with
   those tables.
+- **`announcement_patches.rb`** — the backport of announcement styles and rich
+  text from the unmerged upstream pull request (see the note at the top). It
+  lists everything to delete once upstream releases it.
 - **`controller_patches.rb`** — patches `AlaveteliPro::PlansController` (adds
   the `coupon_preview` JSON endpoint, rate-limited per user, that live-previews
   a Stripe coupon's discount before checkout) and

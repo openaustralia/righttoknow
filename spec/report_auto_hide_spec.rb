@@ -285,15 +285,38 @@ RSpec.describe RequestController, type: :controller do
     ApplicationController.prepend_view_path(
       File.expand_path('../lib/views', __dir__)
     )
-    text = ApplicationController.render(
-      partial: 'comments/single_comment',
-      formats: [:text],
-      locals: { comment: comment.reload }
-    )
-    ApplicationController.view_paths = original_paths
+    begin
+      text = ApplicationController.render(
+        partial: 'comments/single_comment',
+        formats: [:text],
+        locals: { comment: comment.reload }
+      )
+    ensure
+      ApplicationController.view_paths = original_paths
+    end
 
     expect(text).to include('pending review by an administrator')
     expect(text).not_to include('Sensitive annotation text')
+  end
+
+  describe 'the Admin link on the placeholder' do
+    let(:annotation_links) do
+      page = Nokogiri::HTML(response.body)
+      page.css("#comment-#{comment.id} a").map { |link| link['href'] }
+    end
+
+    it 'is shown to an administrator so they can resolve it' do
+      sign_in FactoryBot.create(:admin_user)
+      get :show, params: { url_title: info_request.url_title }
+
+      expect(annotation_links).to include(edit_admin_comment_path(comment))
+    end
+
+    it 'is not shown to anyone else' do
+      get :show, params: { url_title: info_request.url_title }
+
+      expect(annotation_links).to be_empty
+    end
   end
 end
 

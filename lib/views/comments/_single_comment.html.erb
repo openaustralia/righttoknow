@@ -5,6 +5,11 @@
   <div class="comment_in_request box" id="comment-<%= comment.id %>">
     <div class="comment_content">
       <p><%= _('This annotation has been hidden. It has been reported and is pending review by an administrator.') %></p>
+      <% if @user && @user.admin_page_links? %>
+        <p class="event_actions">
+          <%= link_to "Admin", edit_admin_comment_path(comment) %>
+        </p>
+      <% end %>
     </div>
   </div>
 <% else %>

@@ -36,9 +36,20 @@ general Alaveteli default.
   Reporting now enqueues `ReindexReportedItemJob` on the `xapian` queue, which
   Sidekiq limits to one worker, once the report's transaction has committed. It
   runs the host's own `ActsAsXapian.update_index`, so the item leaves search in
-  about a second. If the index is busy (the cron run holds the write lock) the
-  job retries twice, then gives up with a warning, and the cron run is the
-  backstop. Sidekiq has to be restarted on deploy to know the new job class.
+  about a second. It deliberately does not take the cron's
+  `change-xapian-database.lock`: that lock's path is relative to the deployed
+  `current` directory and its mechanism lives in the infrastructure repo, so
+  reproducing it from Ruby would risk a lock that guards nothing. Two host
+  behaviours cover the cases that matter. `update_index` aborts while the
+  daily compaction (about 01:31) has left a `<db>.new` directory, and it fails
+  on the Xapian write lock before it touches the queue. Both leave the queued
+  rows in place, so the job retries twice and then gives up with a warning, and
+  the next cron run indexes the item. Two cases are not covered. An error while
+  indexing a single item is logged and that row dropped by the host, so
+  nothing retries it and the item can stay in search until the next full
+  rebuild. And a collision with a cron run can fail that cron run once, which
+  only alerts Sentry after two failures in a row. Sidekiq has to be restarted
+  on deploy to know the new job class.
 - **The reporter lands on a thank-you page.** The host redirects back to the
   item, which is hidden by then, so a request reporter saw "Request has been
   removed". A recorded report now redirects to
@@ -63,8 +74,10 @@ general Alaveteli default.
   `attention_requested`, so a reinstated item can't be reported again. That is
   unchanged host behaviour, left alone on purpose.
 
-Before building this we checked production: no hidden annotation carried
-`attention_requested` (38 hidden, none flagged), so existing admin-hidden
-annotations don't suddenly show a pending-review notice.
+Before building this we checked production with a read-only Metabase query on
+2026-12-01 (comments grouped by `visible` and `attention_requested`): 38 hidden,
+none flagged, and 3,796 visible, none flagged. Existing admin-hidden annotations
+therefore don't suddenly show a pending-review notice. Re-run the query if this
+ships much later.
 
 _Decided 2026-12-01._

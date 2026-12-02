@@ -10,8 +10,16 @@ Rails.configuration.to_prepare do
   # Brings the search index up to date right after something is reported, so a
   # hidden item leaves search results and listings straight away rather than at
   # the next five-minute cron run. It runs on the xapian queue, which Sidekiq
-  # limits to one worker, and gives up quietly if the index is busy (the cron
-  # run is the backstop) rather than raising errors nobody can act on.
+  # limits to one worker.
+  #
+  # It does not take the cron's change-xapian-database.lock, whose path and
+  # mechanism live in the infrastructure repo. Instead it leans on two host
+  # behaviours. update_index refuses to run while compaction has left a
+  # "<db>.new" directory, and it fails on the Xapian write lock before it
+  # touches the queue. Both leave the queued rows for the next cron run, so the
+  # job retries a few times and then gives up quietly. An error while indexing a
+  # single item is different: the host logs it and drops that row, so neither
+  # this job nor cron retries it (see doc/adr/0008).
   # rubocop:disable Lint/ConstantDefinitionInBlock
   class ReindexReportedItemJob < ApplicationJob
     queue_as :xapian
