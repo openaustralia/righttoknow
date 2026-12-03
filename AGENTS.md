@@ -123,7 +123,7 @@ The entry point the host app requires. It:
   the same name at the same relative path.
 - Prepends this theme's `app/assets/{stylesheets,images,javascripts,fonts}` to
   the asset pipeline paths, so theme assets shadow host assets of the same name.
-- Requires the five patch files below so their monkey-patches load at boot.
+- Requires the seven patch files below so their monkey-patches load at boot.
 - Registers `lib/config/custom-routes.rb` with the host's
   `$alaveteli_route_extensions` so its routes get drawn.
 - Wires FastGettext to check `locale-theme/en` for translations before falling
@@ -143,6 +143,9 @@ reloading in development, per the comment in each file):
   applies. See the Authorities/Jurisdictions tables in `README.md` for the full
   tag scheme — any change to jurisdiction logic should stay consistent with
   those tables.
+- **`announcement_patches.rb`** — the backport of announcement styles and rich
+  text from the unmerged upstream pull request (see the note at the top). It
+  lists everything to delete once upstream releases it.
 - **`controller_patches.rb`** — patches `AlaveteliPro::PlansController` (adds
   the `coupon_preview` JSON endpoint, rate-limited per user, that live-previews
   a Stripe coupon's discount before checkout) and
@@ -165,6 +168,16 @@ reloading in development, per the comment in each file):
   `lib/mask_job_runtime_conflict.rb`, which clears stranded locks. `unique`
   replaces the options wholesale, so the host's `on_conflict: :log` is repeated
   there. See "Attachment masking" below and ADR-0005.
+- **`report_patches.rb`**: prepends the modules in `lib/report_pending_review.rb`
+  onto `InfoRequest`, `Comment`, `InfoRequestEvent` and `ReportsController` so
+  that reporting a request or annotation hides it until an administrator reviews
+  it. It also defines `ReindexReportedItemJob`, which updates the search index
+  straight away, and the route for the thank-you page lives in
+  `lib/config/custom-routes.rb`. The theme copy of
+  `views/comments/_single_comment` (HTML and text) shows the pending-review
+  placeholder, `views/reports/thanks.html.erb` is the thank-you page, and
+  `views/request/hidden.html.erb` wraps the host's "Request has been removed"
+  page in the standard column so it has a gutter on phones. See ADR-0008.
 
 `lib/customstates.rb` and `lib/help_page_history.rb` are not required by
 `lib/alavetelitheme.rb` directly:

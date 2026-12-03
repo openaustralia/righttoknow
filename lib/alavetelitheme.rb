@@ -37,7 +37,8 @@ require File.expand_path('mask_job_runtime_conflict.rb', __dir__)
  'announcement_patches.rb',
  'helper_patches.rb',
  'patch_mailer_paths.rb',
- 'job_patches.rb'].each do |patch|
+ 'job_patches.rb',
+ 'report_patches.rb'].each do |patch|
   require File.expand_path "../#{patch}", __FILE__
 end
 
