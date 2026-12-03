@@ -432,6 +432,100 @@ lib/themes/righttoknow/script/destroy-never-confirmed-accounts
 lib/themes/righttoknow/script/send-dormant-account-notices
 ```
 
+### Disposable email domains
+
+Sign-ups from throwaway email addresses are a main source of spam accounts
+([#1049](https://github.com/openaustralia/righttoknow/issues/1049), following on from #826). When
+`USERCHECK_API_KEY` is set in `general.yml`, three checks are added to the host's `UserSpamScorer`
+using the [UserCheck.com](https://www.usercheck.com/) domain API (`lib/user_check.rb`). With no key
+nothing is registered and nothing is sent.
+
+| Check | What UserCheck reports | Default score | Setting in `general.yml` |
+| --- | --- | --- | --- |
+| `email_domain_is_disposable` | a temporary or disposable provider | 20 | `USERCHECK_DISPOSABLE_SCORE` |
+| `email_domain_is_relay` | a forwarding service such as SimpleLogin or Hide My Email | 10 | `USERCHECK_RELAY_SCORE` |
+| `email_domain_invalid_mx` | the domain is not set up to receive email | 5 | `USERCHECK_INVALID_MX_SCORE` |
+
+The host blocks sign-up, sign-in and email change when the total is **above 12** (see
+`app/controllers/concerns/user_spam_check.rb` in the host, which is why the host's own `score_mappings`
+setting has no effect on these). So a disposable domain blocks on its own, a relay domain or an invalid
+MX does not, and a relay domain with an invalid MX does. Because sign-in is checked too, **someone who
+already has an account at a disposable domain is blocked at their next sign-in** once the key is set. Run
+the tagging job below first to see how many accounts that is.
+
+Where this runs: `ENABLE_ANTI_SPAM` (or `BLOCK_SPAM_SIGNUPS` / `BLOCK_SPAM_SIGNINS`) must be true for
+the host to block rather than only notify. Production sets `ENABLE_ANTI_SPAM: true`.
+
+**What is sent.** Only the domain of an address, for example `mailinator.com`. Never the part before the
+`@`, a name, or anything from our side that identifies a person. Verdicts are cached per domain (28 days
+when flagged, 2 days when clean, 5 minutes after a failure), so a domain we have already seen sends
+nothing more. A lookup that fails, times out or hits the quota scores nothing, so an outage leaves us
+where we were before the checks existed. UserCheck's own documentation says requests are logged with
+IP addresses for 90 days and that data can leave the EU under standard contractual clauses; its pages
+disagree about where the API is hosted. Check that and APP 8 before setting the key in production. See
+[ADR-0008](doc/adr/0008-disposable-email-checks-send-only-the-domain.md).
+
+**Staying inside the free plan.** UserCheck's documentation (read 2 December 2026, check again before
+relying on it) lists a free plan of 1,000 lookups a month at one a second. `lib/user_check_budget.rb`
+enforces that rather than hoping:
+
+- Lookups are counted over a rolling 31 days, which is never shorter than a billing cycle. Past
+  `USERCHECK_MONTHLY_LIMIT` (default 900, leaving headroom) no new domain is looked up and nothing is
+  scored until lookups age out of the window. A warning is logged once a day while that holds.
+- No more than one lookup a second across all web processes. A lookup that loses the race scores nothing
+  and is tried again next time.
+- Answers from the cache cost nothing, so only a domain not seen recently uses a lookup.
+- The counts live in the Rails cache (memcached in production). If memcached restarts the count starts
+  again from zero, which is what the 100 lookup headroom is for.
+
+Measured on production on 2 December 2026, counts only: 1,694 distinct email domains across 10,318
+accounts, 301 of them among accounts less than two years old; 342 sign-ins in the last 30 days across 49
+domains; and only a handful of new domains a month. Sign-ins matter because the host checks them too. So
+steady use is a few hundred lookups a month at most, and **the one-off backfill is the only thing that
+does not fit**: it would need about 1,700 lookups. It therefore works newest accounts first, never uses
+the 300 lookups kept back for sign-ups and sign-ins, and stops when the rest is spent. Its verdicts are
+remembered for 28 days, so running it again carries on where it stopped; on the free plan it would take a few runs spread over
+several months. If the plan changes, set `USERCHECK_MONTHLY_LIMIT` to its credits less a
+margin.
+
+**Decided: one paid month for the backfill** (2 December 2026). The backfill needs about 1,700 lookups, so
+rather than spread it over several months on the free plan, subscribe to a paid plan for one month, run it
+once, then go back. UserCheck's pricing page listed 200,000 lookups a month for US$50; check the price and how
+to downgrade or cancel before paying. Steps, in this order:
+
+1. In `general.yml` for the stage, set `USERCHECK_API_KEY`, `USERCHECK_MONTHLY_LIMIT` to the plan's credits
+   less a margin (for example 190000), and **all three scores to `0`** (`USERCHECK_DISPOSABLE_SCORE: 0`,
+   `USERCHECK_RELAY_SCORE: 0`, `USERCHECK_INVALID_MX_SCORE: 0`). Scores of 0 mean the checks run but block
+   nobody, which matters because the host also checks sign-in: with real scores, setting the key would lock
+   out everyone already signed up at a disposable domain before you have seen who they are. Deploy.
+2. Dry run the backfill (below). It prints how many accounts would be tagged. At one lookup every 1.1
+   seconds, 1,700 domains takes about half an hour. The dry run spends lookups but the verdicts are
+   remembered for 28 days, so the real run straight after costs none.
+3. Run it for real with `DRYRUN=0`. Review the tagged accounts before deciding what happens to them.
+4. Remove the three score settings so the defaults apply (disposable domains now block), and deploy.
+5. Before the paid month ends, remove `USERCHECK_MONTHLY_LIMIT`, then run
+   `bundle exec rails runner 'UserCheck::Budget.reset!'` on the server and downgrade or cancel. Without the
+   reset, the window would still hold the backfill's lookups and live checks would pause for up to 31 days.
+
+Tag accounts that already use a disposable domain (dry unless `DRYRUN=0`, prints ids, dates and the
+domain but never addresses):
+
+```bash
+# See what would be tagged. This does look each domain up, so it spends lookup budget
+bundle exec cap production accounts:tag_disposable_emails
+
+# Look up only the first 50 domains (newest accounts first), then tag
+bundle exec cap production accounts:tag_disposable_emails DRYRUN=0 LIMIT=50
+bundle exec cap production accounts:tag_disposable_emails DRYRUN=0
+```
+
+It tags accounts `disposable_email` and does nothing else: no suspension and no lower content limit.
+It gives up after five lookups in a row fail, rather than spend the budget against a dead API.
+
+Locally, set `USERCHECK_API_KEY` in `config/general.yml` of the host app to try it. The specs
+(`spec/user_check*_spec.rb`, `spec/disposable_accounts_spec.rb`) fake the
+API and need no key.
+
 ### First-time server setup
 
 After the [infrastructure repo](https://github.com/openaustralia/infrastructure) has provisioned the host, the shared path needs the config files in place before the first deploy. The deploy itself auto-creates any missing shared directories (cache, logs, storage, xapian indexes, vendored bundle, etc.) on each run via `deploy:check_shared`.

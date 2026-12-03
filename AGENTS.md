@@ -264,6 +264,17 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   **stranded lock** is a runtime lock with no in-flight job behind it, left by
   a hard death that skipped the release; `MaskJobRuntimeConflict` detects and
   clears those. See `doc/adr/0005-sidekiq-runs-without-a-systemd-watchdog.md`.
+- **Disposable email checks**: a **disposable domain** is one UserCheck.com
+  reports as `disposable` (a temporary-mail provider); a **relay domain** is a
+  forwarding service such as SimpleLogin, and is scored separately and lower,
+  because people use those legitimately. `lib/user_check.rb` registers three
+  scoring methods on the host's `UserSpamScorer` only when `USERCHECK_API_KEY`
+  is set, and sends **only the domain** of an address, never the rest. The host
+  blocks sign-up, sign-in and email change above a score of 12 (not the 4 in
+  `UserSpamScorer::DEFAULT_SPAM_SCORE_THRESHOLD`), so a disposable domain alone
+  blocks. `DisposableAccounts` tags existing accounts `disposable_email` and
+  does nothing else. See `doc/adr/0008-disposable-email-checks-send-only-the-domain.md`
+  and "Disposable email domains" in `README.md`.
 
 ## Working with AI tools
 
