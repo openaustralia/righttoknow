@@ -59,6 +59,11 @@ require File.expand_path('whatismyip_controller.rb', __dir__)
 require File.expand_path('dormant_accounts.rb', __dir__)
 require File.expand_path('dormant_account_mailer.rb', __dir__)
 
+# Disposable and relay email domain checks (#1049) - see "Disposable email
+# domains" in README.md. Off unless USERCHECK_API_KEY is set.
+require File.expand_path('user_check.rb', __dir__)
+require File.expand_path('disposable_accounts.rb', __dir__)
+
 # Note you should rename the file at "config/custom-routes.rb" to
 # something unique (e.g. yourtheme-custom-routes.rb":
 $alaveteli_route_extensions << 'custom-routes.rb'

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Tag accounts whose email domain UserCheck reports as disposable
+# (openaustralia/righttoknow#1049).
+#
+# Dry unless DRYRUN=0. LIMIT=n caps the number of distinct domains looked up.
+# Prints one id, created_at and domain per account, then a count.
+#
+# Run from a shell on the server; from your own machine use
+# `bundle exec cap production accounts:tag_disposable_emails` instead. See
+# "Disposable email domains" in README.md.
+set -euo pipefail
+
+# This theme is checked out at alaveteli/lib/themes/righttoknow, so the host
+# app root is four levels up from script/.
+cd "$(dirname "${BASH_SOURCE[0]}")/../../../.."
+bundle exec rails runner 'DisposableAccounts.tag_accounts'
