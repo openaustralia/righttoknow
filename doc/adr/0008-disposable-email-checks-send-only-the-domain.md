@@ -38,6 +38,9 @@ every sign-in, and the backfill needs more lookups than a month allows, so
 `UserCheck::Budget` counts lookups over a rolling 31 days, keeps 300 back for
 live traffic, and allows one a second. Over budget means no verdict, the same
 as an outage. The counts live in the Rails cache, so a memcached restart resets
-them, which the headroom under the limit absorbs.
+them, which the headroom under the limit absorbs. The one-a-second throttle has
+the same cost: a sign-up that arrives within a second of another lookup is not
+checked and is not cached, so it gets through. We accept that window rather than
+make a person wait.
 
 _Decided 2026-12-02._

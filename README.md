@@ -488,24 +488,11 @@ remembered for 28 days, so running it again carries on where it stopped; on the 
 several months. If the plan changes, set `USERCHECK_MONTHLY_LIMIT` to its credits less a
 margin.
 
-**Decided: one paid month for the backfill** (2 December 2026). The backfill needs about 1,700 lookups, so
-rather than spread it over several months on the free plan, subscribe to a paid plan for one month, run it
-once, then go back. UserCheck's pricing page listed 200,000 lookups a month for US$50; check the price and how
-to downgrade or cancel before paying. Steps, in this order:
-
-1. In `general.yml` for the stage, set `USERCHECK_API_KEY`, `USERCHECK_MONTHLY_LIMIT` to the plan's credits
-   less a margin (for example 190000), and **all three scores to `0`** (`USERCHECK_DISPOSABLE_SCORE: 0`,
-   `USERCHECK_RELAY_SCORE: 0`, `USERCHECK_INVALID_MX_SCORE: 0`). Scores of 0 mean the checks run but block
-   nobody, which matters because the host also checks sign-in: with real scores, setting the key would lock
-   out everyone already signed up at a disposable domain before you have seen who they are. Deploy.
-2. Dry run the backfill (below). It prints how many accounts would be tagged. At one lookup every 1.1
-   seconds, 1,700 domains takes about half an hour. The dry run spends lookups but the verdicts are
-   remembered for 28 days, so the real run straight after costs none.
-3. Run it for real with `DRYRUN=0`. Review the tagged accounts before deciding what happens to them.
-4. Remove the three score settings so the defaults apply (disposable domains now block), and deploy.
-5. Before the paid month ends, remove `USERCHECK_MONTHLY_LIMIT`, then run
-   `bundle exec rails runner 'UserCheck::Budget.reset!'` on the server and downgrade or cancel. Without the
-   reset, the window would still hold the backfill's lookups and live checks would pause for up to 31 days.
+**A temporary paid plan** is how the first backfill will run, instead of spreading it over months. Run it with all three scores set to `0` first, so the host's sign-in check blocks nobody before
+you have seen who is tagged. Afterwards remove `USERCHECK_MONTHLY_LIMIT`, run
+`bundle exec rails runner 'UserCheck::Budget.reset!'` on the server, then downgrade. Without the reset the
+window still holds the backfill's lookups, and live checks pause for up to 31 days. The step by step
+version is in the infrastructure issue (GitLab #919) and the pull request for #1049.
 
 Tag accounts that already use a disposable domain (dry unless `DRYRUN=0`, prints ids, dates and the
 domain but never addresses):
