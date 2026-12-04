@@ -463,7 +463,7 @@ nothing more. A lookup that fails, times out or hits the quota scores nothing, s
 where we were before the checks existed. UserCheck's own documentation says requests are logged with
 IP addresses for 90 days and that data can leave the EU under standard contractual clauses; its pages
 disagree about where the API is hosted. Check that and APP 8 before setting the key in production. See
-[ADR-0008](doc/adr/0008-disposable-email-checks-send-only-the-domain.md).
+[ADR-0009](doc/adr/0009-disposable-email-checks-send-only-the-domain.md).
 
 **Staying inside the free plan.** UserCheck's documentation (read 2 December 2026, check again before
 relying on it) lists a free plan of 1,000 lookups a month at one a second. `lib/user_check_budget.rb`

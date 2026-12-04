@@ -286,7 +286,7 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   blocks sign-up, sign-in and email change above a score of 12 (not the 4 in
   `UserSpamScorer::DEFAULT_SPAM_SCORE_THRESHOLD`), so a disposable domain alone
   blocks. `DisposableAccounts` tags existing accounts `disposable_email` and
-  does nothing else. See `doc/adr/0008-disposable-email-checks-send-only-the-domain.md`
+  does nothing else. See `doc/adr/0009-disposable-email-checks-send-only-the-domain.md`
   and "Disposable email domains" in `README.md`.
 
 ## Working with AI tools
