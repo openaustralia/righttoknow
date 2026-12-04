@@ -13,7 +13,7 @@ require File.expand_path('user_check_budget.rb', __dir__)
 #
 # The off switch is the key: with no USERCHECK_API_KEY in general.yml nothing
 # is registered and nothing is sent. See "Disposable email domains" in
-# README.md and doc/adr/0008-disposable-email-checks-send-only-the-domain.md.
+# README.md and doc/adr/0009-disposable-email-checks-send-only-the-domain.md.
 #
 # PRIVACY CONTRACT (APP 8, cross-border disclosure): the only thing that ever
 # leaves this server is the domain of an email address, such as
