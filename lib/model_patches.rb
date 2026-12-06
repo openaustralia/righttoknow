@@ -95,6 +95,14 @@ Rails.configuration.to_prepare do
       end
     end
 
+    # Alaveteli stops offering an internal review when this is true. Older
+    # Alaveteli versions never call this method; only this theme's own views
+    # can. Newer ones only check the tag, and this replaces that version
+    # rather than wrapping it, so check the tag here too.
+    def no_internal_review?
+      has_tag?('no_internal_review')
+    end
+
     def info_requests_hidden_count
       info_requests.where('prominence != ?', 'normal').count
     end

@@ -665,6 +665,11 @@ below, for the authority you're adding.
 | VIC          | `VIC`     |
 | WA           | `WA`      |
 
+The `no_internal_review` tag stops Right To Know offering internal review for
+an authority. Note: apart from this theme's own views, this requires an
+Alaveteli version that includes
+[mysociety/alaveteli pull request 9777](https://github.com/mysociety/alaveteli/pull/9777).
+
 ### Categories
 
 Public authority categories are configured in the Alaveteli admin interface.
