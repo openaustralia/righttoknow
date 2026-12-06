@@ -666,10 +666,10 @@ below, for the authority you're adding.
 | VIC          | `VIC`     |
 | WA           | `WA`      |
 
-Victoria has no internal review, so Right To Know doesn't offer one for its
-authorities. The `no_internal_review` tag does the same for any other
-authority. Note: apart from this theme's own views, this requires an Alaveteli
-version that includes
+Victoria and the ACT have no internal review, so Right To Know doesn't offer
+one for their authorities. The `no_internal_review` tag does the same for any
+other authority. Note: apart from this theme's own views, this requires an
+Alaveteli version that includes
 [mysociety/alaveteli pull request 9777](https://github.com/mysociety/alaveteli/pull/9777).
 
 ### Categories

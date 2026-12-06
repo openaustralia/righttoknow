@@ -108,12 +108,14 @@ Rails.configuration.to_prepare do
     # Bill's explanatory memorandum explains this at clause 10.
     # https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/vic/num_act/foiaoica20126o2012689/s16.html
     # https://content.legislation.vic.gov.au/sites/default/files/fdc08168-154c-302b-a27d-9298fc3c385c_571048exi1.pdf#page=6
+    # ACT: FOI Act 2016 s 73, applicants go straight to the Ombudsman.
+    # https://www.austlii.edu.au/cgi-bin/viewdb/au/legis/act/consol_act/foia2016222/
     #
     # Elsewhere, only some decisions skip internal review (for example, those
     # made by a Minister or agency head), which the jurisdiction can't tell us
     # on its own.
     def no_internal_review?
-      %i[vic].include?(jurisdiction) || has_tag?('no_internal_review')
+      %i[act vic].include?(jurisdiction) || has_tag?('no_internal_review')
     end
 
     def info_requests_hidden_count
