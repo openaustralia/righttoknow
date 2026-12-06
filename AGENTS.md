@@ -139,9 +139,10 @@ reloading in development, per the comment in each file):
   support. Adds `PublicBody#jurisdiction` (derived from Alaveteli tags: `ACT`,
   `NSW`, `NT`, `QLD`, `SA`, `TAS`, `VIC`, `WA`, `federal`), and uses it to drive
   per-jurisdiction response deadlines (`reply_late_after_days`), working vs.
-  calendar day counting, and which FOI legislation (`foi`/`eir`/`gipa`/`rti`)
-  applies. See the Authorities/Jurisdictions tables in `README.md` for the full
-  tag scheme — any change to jurisdiction logic should stay consistent with
+  calendar day counting, which FOI legislation (`foi`/`eir`/`gipa`/`rti`)
+  applies, and whether internal review is offered (`no_internal_review?`).
+  See the Authorities/Jurisdictions tables in `README.md` for the full tag
+  scheme — any change to jurisdiction logic should stay consistent with
   those tables.
 - **`announcement_patches.rb`** — the backport of announcement styles and rich
   text from the unmerged upstream pull request (see the note at the top). It

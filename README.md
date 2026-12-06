@@ -645,9 +645,10 @@ that we're in the process of supporting 9 different jurisdictions - Federal and
 all the states and territories.
 
 We have customisations in this theme to adjust the length of time authorities
-have to respond to a request and the law names depending on what jurisdiction
-an authority is covered by. These customisations rely on the use of Alaveteli's
-tags to work out what jurisdiction an authority is covered by.
+have to respond to a request, the law names, and whether internal review is
+offered, depending on what jurisdiction an authority is covered by. These
+customisations rely on the use of Alaveteli's tags to work out what
+jurisdiction an authority is covered by.
 
 The table below show what tag you need to use for each jurisdiction. Don't
 forget to also add the appropriate category tag, described in the section
@@ -665,9 +666,10 @@ below, for the authority you're adding.
 | VIC          | `VIC`     |
 | WA           | `WA`      |
 
-The `no_internal_review` tag stops Right To Know offering internal review for
-an authority. Note: apart from this theme's own views, this requires an
-Alaveteli version that includes
+Victoria has no internal review, so Right To Know doesn't offer one for its
+authorities. The `no_internal_review` tag does the same for any other
+authority. Note: apart from this theme's own views, this requires an Alaveteli
+version that includes
 [mysociety/alaveteli pull request 9777](https://github.com/mysociety/alaveteli/pull/9777).
 
 ### Categories

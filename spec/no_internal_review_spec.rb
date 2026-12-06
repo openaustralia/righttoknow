@@ -11,7 +11,11 @@ RSpec.describe PublicBody, '#no_internal_review?' do
     FactoryBot.create(:public_body, tag_string: tag)
   end
 
-  %w[federal ACT NSW NT QLD SA TAS VIC WA].each do |tag|
+  it 'is true for a Victorian authority' do
+    expect(body_tagged('VIC').no_internal_review?).to be true
+  end
+
+  %w[federal ACT NSW NT QLD SA TAS WA].each do |tag|
     it "is false for a #{tag} authority" do
       expect(body_tagged(tag).no_internal_review?).to be false
     end
