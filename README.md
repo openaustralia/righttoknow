@@ -734,6 +734,8 @@ When adding authorities for jurisdictions we don't yet cover we need to:
   - [https://www.righttoknow.org.au/help/requesting#missing_body](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/help/requesting.html.erb#L59-L70)
   - [https://www.righttoknow.org.au/help/requesting#ico_help](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/help/requesting.html.erb#L265-L287)
   - [https://www.righttoknow.org.au/body/list/all](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/public_body/_list_sidebar_extra.html.erb#L1-L3)
+- Check whether the jurisdiction has internal review, and if not, add it to
+  `PublicBody#no_internal_review?` in `lib/model_patches.rb`
 - Upload the new authorities (with the correct tags, see above)
 - Add categories (see above)
 
