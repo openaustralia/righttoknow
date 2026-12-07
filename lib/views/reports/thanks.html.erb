@@ -1,0 +1,21 @@
+<%# Shown once a report is recorded (#1137). See ReportPendingReview::ReportThanks. %>
+<div class="row">
+  <div id="left_column" class="left_column">
+    <h1><%= @title %></h1>
+    <p id="report_thanks">
+      <% if @comment %>
+        <%= _('Your report has been received and this annotation is now hidden while an administrator reviews it.') %>
+      <% else %>
+        <%= _('Your report has been received and this request is now hidden while an administrator reviews it.') %>
+      <% end %>
+    </p>
+    <p><%= _('You do not need to do anything else. An administrator may contact you if they need more information.') %></p>
+    <p>
+      <% if @comment %>
+        <%= link_to _('Back to the request'), show_request_path(@info_request.url_title) %>
+        <%= _('or') %>
+      <% end %>
+      <%= link_to _('browse requests'), requests_path %>.
+    </p>
+  </div>
+</div>

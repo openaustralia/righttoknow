@@ -179,6 +179,12 @@ namespace :accounts do
   task :send_dormant_notices do
     run_account_job('DormantAccountMailer.send_notices')
   end
+
+  desc 'Tag accounts with a disposable email domain (#1049). DRYRUN=0 to tag, ' \
+       'LIMIT=n domains to look up'
+  task :tag_disposable_emails do
+    run_account_job('DisposableAccounts.tag_accounts')
+  end
 end
 
 namespace :deploy do

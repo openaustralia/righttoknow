@@ -7,6 +7,11 @@ Rails.application.routes.draw do
   # get '/help/help_out' => 'help#help_out'
   get '/help/house_rules' => 'help#house_rules'
 
+  # Where a reporter lands once a report is recorded. The action is added to
+  # ReportsController in lib/report_pending_review.rb (#1137).
+  get '/request/:request_url_title/report/thanks' => 'reports#thanks',
+      as: :request_report_thanks
+
   # See lib/whatismyip_controller.rb. Controller 404s unless PROVIDE_WHATISMYIP is on.
   get '/whatismyip' => 'whatismyip#index'
 

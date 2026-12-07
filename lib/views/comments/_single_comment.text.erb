@@ -1,0 +1,6 @@
+<% if comment.pending_review? -%>
+<%= _('This annotation has been hidden. It has been reported and is pending review by an administrator.') %>
+<% else -%>
+<%= _("{{username}} left an annotation:", :username =>comment.user.name) %> (<%= simple_date((comment.created_at || Time.zone.now), :format => :text) %>)
+<%= comment.body.strip %>
+<% end -%>
