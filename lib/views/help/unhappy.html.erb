@@ -1,4 +1,5 @@
 <% @title = "Unhappy about a Freedom of Information request?" %>
+<% no_internal_review = @info_request&.public_body&.no_internal_review? %>
 
 
 <% if !@info_request.nil? %>
@@ -20,7 +21,7 @@ to your request '<%=request_link(@info_request) %>'?
 <p>... you can</p>
 
 <ol>
-<li>Ask for an <strong>internal review</strong> at the public authority.</li>
+<li>Ask for an <strong>internal review</strong> at the public authority<% if no_internal_review %> <strong>(not available for this authority)</strong><% end %>.</li>
 <li>Or go to an <strong>external reviewer</strong> such as an Information Commissioner, Ombudsman, or Tribunal to review the decision or make a complaint.</li>
 <li>Either way, also <strong>use other means</strong> to answer your question.</li>
 </ol>
@@ -28,7 +29,10 @@ to your request '<%=request_link(@info_request) %>'?
 <h1 id="internal_review">1. Asking for an internal review <a class="hover_a" href="#internal_review">#</a> </h1>
 <p>In an internal review the request goes back to the original authority but gets handled by a different, often more senior, officer.</p>
 <p>
-<% if !@info_request.nil? %>
+<% if no_internal_review %>
+    Internal review <strong>isn't available</strong> for <%= @info_request.public_body.name %>.
+    You can go directly to <%= link_to "external review", "#complaining" %> instead.
+<% elsif !@info_request.nil? %>
     <%= link_to "Request an internal review", new_request_followup_path(:request_url_title => @info_request.url_title) + "?internal_review=1#followup", :class => 'link_button_green request-internal-review-action' %> and then write a message asking the authority to review your request.
 <% else %>
     At the bottom of the relevant request page on <%= site_name %> choose
@@ -38,15 +42,21 @@ to your request '<%=request_link(@info_request) %>'?
 <% end %>
 </p>
 
+<% unless no_internal_review %>
 <p>In most cases internal reviews are free and should be pretty quick. It should take no longer than 30 days.</p>
+<% end %>
 
 <h1 id="complaining">2. Asking an external reviewer <a class="hover_a" href="#complaining">#</a> </h1>
 
 <p>
+<% if no_internal_review %>
+  You can contact an external reviewer to review the decision or make a complaint.
+<% else %>
   If you are still unhappy after the public authority has done their internal review,
   then you can contact an external reviewer to review the decision or make a complaint.
   You don't have to go through an internal review before going to an external reviewer
   but they usually recommend it.
+<% end %>
 </p>
 
 <p>

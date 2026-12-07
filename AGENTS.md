@@ -20,12 +20,20 @@ site), it belongs here. If it's a general Alaveteli fix or feature, it should
 go to the upstream [mysociety/alaveteli](https://github.com/mysociety/alaveteli)
 repo instead — this fork won't deploy an unaccepted upstream change.
 
-One deliberate, temporary exception: announcement styles and rich text are
-backported here from the unmerged upstream
-[pull request 9644](https://github.com/mysociety/alaveteli/pull/9644). It
-includes migrations, which the theme registers itself. `lib/announcement_patches.rb`
-lists everything to delete once upstream releases it. Don't treat it as a
-precedent for other upstream changes.
+Two deliberate, temporary exceptions are backported here from unmerged
+upstream pull requests:
+- announcement styles and rich text, from
+  [pull request 9644](https://github.com/mysociety/alaveteli/pull/9644). It
+  includes migrations, which the theme registers itself.
+  `lib/announcement_patches.rb` lists everything to delete once upstream
+  releases it;
+- not offering internal review where it isn't available, from
+  [pull request 9777](https://github.com/mysociety/alaveteli/pull/9777).
+  `lib/no_internal_review_patches.rb` lists everything to delete once Right To
+  Know runs a release that includes it, and a spec fails as a reminder.
+
+Don't backport any other upstream change unless a maintainer asks for it, and
+then follow the same pattern.
 
 Small, low-capacity charity team (OpenAustralia Foundation) — favour simple,
 low-maintenance solutions over ones that need ongoing attention.
@@ -123,7 +131,7 @@ The entry point the host app requires. It:
   the same name at the same relative path.
 - Prepends this theme's `app/assets/{stylesheets,images,javascripts,fonts}` to
   the asset pipeline paths, so theme assets shadow host assets of the same name.
-- Requires the seven patch files below so their monkey-patches load at boot.
+- Requires the eight patch files below so their monkey-patches load at boot.
 - Registers `lib/config/custom-routes.rb` with the host's
   `$alaveteli_route_extensions` so its routes get drawn.
 - Wires FastGettext to check `locale-theme/en` for translations before falling
@@ -139,9 +147,10 @@ reloading in development, per the comment in each file):
   support. Adds `PublicBody#jurisdiction` (derived from Alaveteli tags: `ACT`,
   `NSW`, `NT`, `QLD`, `SA`, `TAS`, `VIC`, `WA`, `federal`), and uses it to drive
   per-jurisdiction response deadlines (`reply_late_after_days`), working vs.
-  calendar day counting, and which FOI legislation (`foi`/`eir`/`gipa`/`rti`)
-  applies. See the Authorities/Jurisdictions tables in `README.md` for the full
-  tag scheme — any change to jurisdiction logic should stay consistent with
+  calendar day counting, which FOI legislation (`foi`/`eir`/`gipa`/`rti`)
+  applies, and whether internal review is offered (`no_internal_review?`).
+  See the Authorities/Jurisdictions tables in `README.md` for the full tag
+  scheme — any change to jurisdiction logic should stay consistent with
   those tables.
 - **`announcement_patches.rb`** — the backport of announcement styles and rich
   text from the unmerged upstream pull request (see the note at the top). It
@@ -178,6 +187,12 @@ reloading in development, per the comment in each file):
   placeholder, `views/reports/thanks.html.erb` is the thank-you page, and
   `views/request/hidden.html.erb` wraps the host's "Request has been removed"
   page in the standard column so it has a gutter on phones. See ADR-0008.
+- **`no_internal_review_patches.rb`**: the backport of not offering internal
+  review where it isn't available, from the unmerged upstream pull request
+  (see the note at the top). It loads one patch per upstream commit from
+  `lib/no_internal_review/`, and lists everything to delete once Right To Know
+  runs a release that includes it. `PublicBody#no_internal_review?` itself
+  stays in `model_patches.rb`.
 
 `lib/customstates.rb` and `lib/help_page_history.rb` are not required by
 `lib/alavetelitheme.rb` directly:

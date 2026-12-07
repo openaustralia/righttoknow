@@ -51,7 +51,10 @@ rather than this README, which would only go stale:
 
 If there is a fix or enhancement that is not specific to Right to Know/Australia changes should be submitted to the upstream [Alaveteli repository](https://github.com/mysociety/alaveteli) via a pull request. In the vast majority of cases we will not deploy a fix until it's been accepted upstream. This ensures we're all using the same code as much as possible.
 
-The one exception for now is announcement styles and rich text, which this theme carries until upstream accepts [pull request 9644](https://github.com/mysociety/alaveteli/pull/9644). It adds two migrations, which run with the host's (`rake db:migrate` or `cap deploy:migrate`). See `lib/announcement_patches.rb` for what to delete when upstream releases it.
+There are two exceptions for now, which this theme carries until upstream releases them:
+
+- Announcement styles and rich text, from [pull request 9644](https://github.com/mysociety/alaveteli/pull/9644). It adds two migrations, which run with the host's (`rake db:migrate` or `cap deploy:migrate`). See `lib/announcement_patches.rb` for what to delete when upstream releases it.
+- Not offering internal review where it isn't available, from [pull request 9777](https://github.com/mysociety/alaveteli/pull/9777). See `lib/no_internal_review_patches.rb` for what to delete once Right To Know runs a release that includes it.
 
 However if you'd like to adjust the look and feel of Right To Know, or to update copy like that found on the help pages, this is the place to make those changes.
 
@@ -645,9 +648,10 @@ that we're in the process of supporting 9 different jurisdictions - Federal and
 all the states and territories.
 
 We have customisations in this theme to adjust the length of time authorities
-have to respond to a request and the law names depending on what jurisdiction
-an authority is covered by. These customisations rely on the use of Alaveteli's
-tags to work out what jurisdiction an authority is covered by.
+have to respond to a request, the law names, and whether internal review is
+offered, depending on what jurisdiction an authority is covered by. These
+customisations rely on the use of Alaveteli's tags to work out what
+jurisdiction an authority is covered by.
 
 The table below show what tag you need to use for each jurisdiction. Don't
 forget to also add the appropriate category tag, described in the section
@@ -664,6 +668,12 @@ below, for the authority you're adding.
 | TAS          | `TAS`     |
 | VIC          | `VIC`     |
 | WA           | `WA`      |
+
+Victoria and the ACT have no internal review, so Right To Know doesn't offer
+one for their authorities. The `no_internal_review` tag does the same for any
+other authority. Until Right To Know runs an Alaveteli release that includes
+[mysociety/alaveteli pull request 9777](https://github.com/mysociety/alaveteli/pull/9777),
+this theme carries a backport of it (see `lib/no_internal_review_patches.rb`).
 
 ### Categories
 
@@ -727,6 +737,8 @@ When adding authorities for jurisdictions we don't yet cover we need to:
   - [https://www.righttoknow.org.au/help/requesting#missing_body](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/help/requesting.html.erb#L59-L70)
   - [https://www.righttoknow.org.au/help/requesting#ico_help](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/help/requesting.html.erb#L265-L287)
   - [https://www.righttoknow.org.au/body/list/all](https://github.com/openaustralia/righttoknow/blob/338b2d26891b81f326fb5e4dda9a26861f01d2d5/lib/views/public_body/_list_sidebar_extra.html.erb#L1-L3)
+- Check whether the jurisdiction has internal review, and if not, add it to
+  `PublicBody#no_internal_review?` in `lib/model_patches.rb`
 - Upload the new authorities (with the correct tags, see above)
 - Add categories (see above)
 
