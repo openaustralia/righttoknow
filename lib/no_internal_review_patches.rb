@@ -12,7 +12,10 @@
 # views (`grep -rl 'alaveteli#9777' lib/views`) and the
 # spec/no_internal_review_backport directory.
 # spec/no_internal_review_backport/still_needed_spec.rb fails as a reminder once
-# the host defines PublicBody#no_internal_review? itself.
+# the host defines PublicBody#no_internal_review? itself. Until then,
+# spec/no_internal_review_backport/host_unchanged_spec.rb fails if an Alaveteli
+# upgrade changes a host file that the backport copies, which would otherwise
+# hide that change.
 #
 # Keep PublicBody#no_internal_review? in lib/model_patches.rb, which also
 # answers by jurisdiction, where upstream's only checks the tag.
