@@ -96,9 +96,10 @@ Rails.configuration.to_prepare do
     end
 
     # Alaveteli stops offering an internal review when this is true. Older
-    # Alaveteli versions never call this method; only this theme's own views
-    # can. Newer ones only check the tag, and this replaces that version
-    # rather than wrapping it, so check the tag here too.
+    # Alaveteli versions never call this method, so this theme backports the
+    # change that does (see lib/no_internal_review_patches.rb). Newer versions
+    # only check the tag, and this replaces that version rather than wrapping
+    # it, so check the tag here too.
     #
     # Some jurisdictions have no internal review stage at all:
     #
