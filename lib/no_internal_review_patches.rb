@@ -17,6 +17,12 @@
 # upgrade changes a host file that the backport copies, which would otherwise
 # hide that change.
 #
+# Two patches go beyond upstream, which has the same gaps: the followups
+# controller also refuses what_doing=internal_review sent by hand to create or
+# preview, and lib/no_internal_review/pro_very_overdue_activity.rb stops the Pro
+# dashboard suggesting an internal review. Once upstream is in, check whether it
+# covers them before deleting those too.
+#
 # Keep PublicBody#no_internal_review? in lib/model_patches.rb, which also
 # answers by jurisdiction, where upstream's only checks the tag.
 Dir[File.expand_path('no_internal_review/*.rb', __dir__)].each do |patch|
