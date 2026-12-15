@@ -30,5 +30,43 @@ RSpec.describe FollowupsController, type: :controller do
       new_followup_with_internal_review_param
       expect(assigns[:internal_review]).to eq false
     end
+
+    # Not in upstream: a hand-made request, not a link, so what_doing is sent
+    # in the form fields.
+    def internal_review_message
+      { outgoing_message: { body: 'Please review this decision.',
+                            what_doing: 'internal_review' } }
+    end
+
+    it 'sends a hand-made internal review as a normal followup' do
+      post :create, params: {
+        request_url_title: info_request.url_title
+      }.merge(internal_review_message)
+
+      expect(info_request.reload.outgoing_messages.last.what_doing)
+        .to eq 'normal_sort'
+    end
+
+    it 'previews a hand-made internal review as a normal followup' do
+      post :preview, params: {
+        request_url_title: info_request.url_title
+      }.merge(internal_review_message)
+
+      expect(assigns[:internal_review]).to eq false
+      expect(assigns[:outgoing_message].what_doing).to eq 'normal_sort'
+    end
+  end
+
+  context 'when the authority has internal review' do
+    it 'sends an internal review when asked' do
+      post :create, params: {
+        request_url_title: info_request.url_title,
+        outgoing_message: { body: 'Please review this decision.',
+                            what_doing: 'internal_review' }
+      }
+
+      expect(info_request.reload.outgoing_messages.last.what_doing)
+        .to eq 'internal_review'
+    end
   end
 end
