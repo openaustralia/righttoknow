@@ -65,4 +65,43 @@ RSpec.describe 'Help pages', type: :request do
       expect(response.body).not_to include('Would you like to see a website like this in your country?')
     end
   end
+
+  # Authorities without internal review (see PublicBody#no_internal_review? in
+  # lib/model_patches.rb).
+  describe 'GET /help/unhappy' do
+    it 'gives the general internal review advice without a request' do
+      get '/help/unhappy'
+
+      expect(response.body).to include('At the bottom of the relevant request page on')
+      expect(response.body).to include('It should take no longer than 30 days.')
+    end
+  end
+
+  describe 'GET /help/unhappy/:url_title' do
+    def unhappy_page_for_body_tagged(tag)
+      public_body = FactoryBot.create(:public_body, tag_string: tag)
+      info_request = FactoryBot.create(:info_request, public_body: public_body)
+      get "/help/unhappy/#{info_request.url_title}"
+      response.body
+    end
+
+    it 'offers an internal review for a federal authority' do
+      page = unhappy_page_for_body_tagged('federal')
+
+      expect(page).to include('request-internal-review-action')
+      expect(page).to include('It should take no longer than 30 days.')
+      expect(page).to include('has done their internal review')
+    end
+
+    it 'points a request to an authority without internal review to external review' do
+      page = unhappy_page_for_body_tagged('federal no_internal_review')
+
+      expect(page).not_to include('request-internal-review-action')
+      expect(page).to include("Internal review <strong>isn't available</strong> for")
+      expect(page).to include('href="#complaining"')
+      expect(page).to include('<strong>(not available for this authority)</strong>')
+      expect(page).not_to include('It should take no longer than 30 days.')
+      expect(page).not_to include('has done their internal review')
+    end
+  end
 end
