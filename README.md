@@ -302,6 +302,39 @@ The `interval` and `humanized_terms` metadata keys are read from the underlying
 coupon. You can override either on the promotion code's own metadata, so one
 coupon can back several codes that describe themselves differently.
 
+### Refreshing the Pro page screenshots
+
+The four screenshots on [/pro](https://www.righttoknow.org.au/pro) are in
+`app/assets/images/alaveteli-pro/` (`screenshot-dashboard.jpg`,
+`screenshot-requests.jpg`, `screenshot-batch-selection.jpg` and
+`screenshot-batch-list.jpg`), all 1280x966. Regenerate them after a visible
+change to the header, navigation, footer or the Pro screens. They show a
+fictional Pro account with fictional requests, and real public authority
+names.
+
+`spec/features/screenshots_feature.rb` makes them. It isn't named `_spec.rb`, so
+a normal test run skips it, and it needs a few things the host Alaveteli app
+doesn't have. None of these changes is committed, and in a Docker dev
+environment they last only until the container is rebuilt:
+
+1. Start the stack with `make up`, then open a shell with `make shell`.
+2. In the host app (`/alaveteli`), add `gem 'selenium-webdriver'` and
+   `gem 'timecop'` to the Gemfile's `:test` group and run `bundle install`.
+   Selenium Manager downloads Chrome and chromedriver the first time it runs.
+3. Chrome needs system libraries the image doesn't have. On Ubuntu:
+   `apt-get install -y libatk1.0-0 libatk-bridge2.0-0 libxkbcommon0 libgbm1 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libatspi2.0-0 libasound2 libnss3 libcups2 libpango-1.0-0 libcairo2 fonts-liberation`.
+4. In the host app's `config/general.yml`, make `SITE_NAME`, `PRO_SITE_NAME`
+   (production's is `Right To Know Pro`) and `ENABLE_ALAVETELI_PRO` match
+   production. The development file ends `PRO_SITE_NAME` with "(DEV)".
+5. Run `make test ARGS=spec/features/screenshots_feature.rb`. It overwrites the
+   four JPEGs.
+6. Look at each image, and at `/pro` on a phone-width screen, then commit the
+   JPEGs. Check that the `alt` text in
+   `lib/views/alaveteli_pro/plans/index.html.erb` still describes them.
+
+Times in the images are relative to when you run it, so they don't look dated.
+It uses ImageMagick's `convert`, which the dev container already has.
+
 ## Contributing
 
 If you want to modify the customised look and feel of Right To Know then you
