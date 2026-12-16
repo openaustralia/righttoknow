@@ -37,6 +37,32 @@ RSpec.describe 'Help pages', type: :request do
     end
   end
 
+  describe 'GET /help/account_management' do
+    before { get '/help/account_management' }
+
+    it 'renders the two factor authentication help' do
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('id="two_factor_authentication"')
+      expect(response.body).to include('id="backup_codes"')
+    end
+
+    it 'says plainly that a lost authenticator cannot be recovered by email alone' do
+      expect(response.body).to include('We cannot recover a lost authenticator by email alone.')
+    end
+
+    it 'links to the contact page from the lost authenticator section' do
+      expect(response.body).to include('href="/help/contact"')
+    end
+  end
+
+  describe 'the help sidebar' do
+    it 'links to the account management page' do
+      get '/help/about'
+
+      expect(response.body).to include('href="/help/account_management"')
+    end
+  end
+
   describe 'GET /help/about' do
     it 'keeps the sidebar contact promo on other help pages' do
       get '/help/about'

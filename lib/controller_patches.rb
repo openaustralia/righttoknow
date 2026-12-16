@@ -18,6 +18,8 @@ Rails.configuration.to_prepare do # rubocop:disable Metrics/BlockLength
 
     def house_rules; end
 
+    def account_management; end
+
     private
 
     def set_history

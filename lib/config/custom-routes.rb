@@ -7,6 +7,11 @@ Rails.application.routes.draw do
   # get '/help/help_out' => 'help#help_out'
   get '/help/house_rules' => 'help#house_rules'
 
+  # Help for two factor authentication. Same URL and route name as
+  # WhatDoTheyKnow's theme, which has the same page.
+  get '/help/account_management' => 'help#account_management',
+      as: :help_account_management
+
   # Where a reporter lands once a report is recorded. The action is added to
   # ReportsController in lib/report_pending_review.rb (#1137).
   get '/request/:request_url_title/report/thanks' => 'reports#thanks',

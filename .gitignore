@@ -83,6 +83,7 @@ build-iPhoneSimulator/
 !/doc/
 /doc/*
 !/doc/adr/
+!/doc/two-factor-reset-runbook.md
 /rdoc/
 
 ## Environment normalization:

@@ -303,6 +303,14 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   blocks. `DisposableAccounts` tags existing accounts `disposable_email` and
   does nothing else. See `doc/adr/0009-disposable-email-checks-send-only-the-domain.md`
   and "Disposable email domains" in `README.md`.
+- **Two factor authentication**: `ENABLE_TWO_FACTOR_AUTH` gates enrolment, backup
+  codes and the password-change challenge, not sign in. A **reset** is Ben
+  removing it from the Rails console after an identity check (`user.disable_otp`,
+  then `save`); **disabling** is the person doing it from their own signed in
+  session. Don't use "recovery" for either: there is no self-service route.
+  Administrators are not required to enrol. See
+  `doc/adr/0010-two-factor-recovery-is-a-manual-reset.md`,
+  `doc/two-factor-reset-runbook.md` and `/help/account_management`.
 
 ## Working with AI tools
 
