@@ -8,7 +8,8 @@ why they were made.
 profile. We leave `AdminController.require_two_factor_auth` at its default
 (false), so administrators are not forced to enrol and an administrator who
 never enrols stays on a password alone. WhatDoTheyKnow sets that attribute to
-true. This was chosen knowingly, and the reasons were not written down at the
+true (`AdminController.require_two_factor_auth` in `lib/controller_patches.rb` of
+mysociety/whatdotheyknow-theme). This was chosen knowingly, and the reasons were not written down at the
 time. Recovery depends on one person (below), which any change here has to
 allow for. It is the first thing to revisit if an administrator account is ever
 compromised.
@@ -39,6 +40,11 @@ What that commits us to:
 - **The reset is the weak point of the whole feature.** If it is easy to talk
   our way through, two factor authentication protects nothing. The runbook says
   to refuse when in doubt.
+- **A reset is only as strong as the person's mailbox.** Someone with the
+  password and the registered mailbox can pass both checks, because the sign-up
+  month and year can be read from an old email in it. We accept that: the checks
+  stop a stranger, not a compromised mailbox. After a reset that followed a
+  suspected compromise, the runbook asks the person to change their password.
 - **If Ben is away, resets wait.** We accept that over sharing console access
   more widely.
 - **The encrypted secret depends on the key pair** described in
@@ -46,4 +52,4 @@ What that commits us to:
   makes every enrolled secret unreadable and sends everyone who enrolled through
   a reset.
 
-_Decisions made during triage of #1198; recorded 2026-12-16._
+_Decided 2026-12-16 (triage of #1198)._

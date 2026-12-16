@@ -24,7 +24,8 @@ Both must be true. If either isn't, do not reset.
    `created_at` in the admin area or the console. This tests recall, not proof,
    so it is a floor and not a reason to skip step 1.
 
-Anyone who also asks us to change the email address, the password or the name on
+A reset is only as strong as the mailbox (see the ADR), so be wary of a request
+that is pushed as urgent. Anyone who also asks us to change the email address, the password or the name on
 the account at the same time fails this check. Handle that as a separate request.
 
 ## 2. Reset from the console
@@ -48,18 +49,18 @@ person, so a reset leaves the account exactly as if they had done it
 themselves. The stored secret stays on the row, unused, until they enrol again
 and it is replaced.
 
-If `save` prints `false`, run `user.errors.full_messages`, stop, and don't
-retry blind.
-
-If the person was partway through signing in when you reset, they may still
-see the code prompt once. Ask them to start the sign in again.
+If `save` prints `false`, run `user.errors.full_messages` and stop. An
+unrelated validation on an old account can block it. Don't skip validations
+untested: open an issue with the error and tell the person it will take longer.
 
 ## 3. Tell the person
 
 Reply from the support inbox. Say that we have turned two factor authentication
 off, that they sign in with their password alone, and that they can set it up
 again from their profile (`/help/account_management`). Remind them to save
-their new backup codes. Don't include the account's details in the reply.
+their new backup codes. If they asked because they think someone else got into
+the account, also ask them to change their password: a reset does not end
+sessions that are already signed in. Don't include the account's details in the reply.
 
 If you refused, say that we can't verify the account and so can't turn it
 off, in plain words and without blame. Point them to

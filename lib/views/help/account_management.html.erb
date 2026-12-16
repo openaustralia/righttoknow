@@ -34,7 +34,9 @@
 
   <ol>
     <li>Sign in to your <%= site_name %> account.</li>
-    <li>Open your profile page and choose the two factor authentication link.</li>
+    <li>
+      Open your profile page and choose <strong>Improve your account security</strong>.
+    </li>
     <li>Choose <strong>Enable two factor authentication</strong>.</li>
     <li>
       In your authenticator app, add a new account. Scan the QR code shown, or
@@ -64,7 +66,8 @@
 
   <p>
     Each backup code works once, in place of a code from your app. You can make
-    a new set from your settings page. A new set replaces the old one.
+    a new set from your settings page, where you will need to enter a current
+    code from your app. A new set replaces the old one.
   </p>
 
   <h3 id="signing_in_with_2fa">
@@ -85,7 +88,8 @@
 
   <p>
     You can make new backup codes or turn off two factor authentication from
-    your <%= link_to 'settings', one_time_password_path %>. If you turn it off,
+    your <%= link_to 'settings', one_time_password_path %>. You will need to
+    enter a current code from your app to do either. If you turn it off,
     only your password protects your account. To use a different authenticator
     app, turn it off and set it up again.
   </p>

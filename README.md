@@ -527,7 +527,7 @@ That file is copied only when `alaveteli/config/general-righttoknow.yml` does no
 Anyone can enrol, and administrators are not required to.
 There is no self-service recovery: a lost authenticator is reset by hand from the Rails console, following [the reset runbook](doc/two-factor-reset-runbook.md).
 See [ADR 0010](doc/adr/0010-two-factor-recovery-is-a-manual-reset.md).
-The help copy is at `/help/account_management`.
+The help copy is at `/help/account_management`, shown (with its sidebar link and the privacy page's line about it) only while the flag is on.
 
 ### First-time server setup
 

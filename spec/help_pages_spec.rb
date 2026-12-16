@@ -37,8 +37,13 @@ RSpec.describe 'Help pages', type: :request do
     end
   end
 
-  describe 'GET /help/account_management' do
-    before { get '/help/account_management' }
+  # The flag is stubbed because it is read from general.yml at boot, and the
+  # help is meant to be hidden whenever it is off.
+  describe 'GET /help/account_management with two factor authentication on' do
+    before do
+      allow(AlaveteliConfiguration).to receive(:enable_two_factor_auth).and_return(true)
+      get '/help/account_management'
+    end
 
     it 'renders the two factor authentication help' do
       expect(response).to have_http_status(:ok)
@@ -50,13 +55,35 @@ RSpec.describe 'Help pages', type: :request do
       expect(response.body).to include('We cannot recover a lost authenticator by email alone.')
     end
 
-    it 'links to the contact page from the lost authenticator section' do
+    it 'links to the contact page and the settings page' do
       expect(response.body).to include('href="/help/contact"')
+      expect(response.body).to include('href="/profile/two_factor"')
     end
   end
 
-  describe 'the help sidebar' do
+  describe 'with two factor authentication off' do
+    before do
+      allow(AlaveteliConfiguration).to receive(:enable_two_factor_auth).and_return(false)
+    end
+
+    it 'has no account management page' do
+      get '/help/account_management'
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'leaves the sidebar link and the privacy line out' do
+      get '/help/privacy'
+
+      expect(response.body).not_to include('href="/help/account_management"')
+      expect(response.body).not_to include('backup codes')
+    end
+  end
+
+  describe 'the help sidebar with two factor authentication on' do
     it 'links to the account management page' do
+      allow(AlaveteliConfiguration).to receive(:enable_two_factor_auth).and_return(true)
+
       get '/help/about'
 
       expect(response.body).to include('href="/help/account_management"')
