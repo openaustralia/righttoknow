@@ -10,8 +10,11 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      name: ${{ steps.name.outputs.name }}
     steps:
-      - run: echo "name=${GITHUB_REF_NAME%_*}" | tee -a "$GITHUB_ENV"
+      - id: name
+        run: echo "name=${GITHUB_REF_NAME%_*}" | tee -a "$GITHUB_ENV" "$GITHUB_OUTPUT"
 
       - run: git clone --bare --filter=tree:0 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" tags.git
 
@@ -22,3 +25,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PRERELEASE: ${{ env.name != 'production' }}
+
+  deployment:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: ${{ needs.release.outputs.name }}
+      url: https://www${{ needs.release.outputs.name != 'production' && '-staging' || '' }}.righttoknow.org.au
+    steps:
+      - run: gh release view "$GITHUB_REF_NAME" --json body --jq .body | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
