@@ -562,6 +562,23 @@ curl https://www.righttoknow.org.au/whatismyip
 curl https://www-staging.righttoknow.org.au/whatismyip
 ```
 
+### MCP endpoint
+
+`POST /mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) endpoint, so that AI assistants
+have one sanctioned, read-only way to look up public requests instead of loading the HTML pages.
+It offers one tool, `get_request`, which returns what `/request/<url_title>.json` returns.
+It checks every request as a visitor who isn't signed in, so hidden, requester-only and embargoed requests are never returned.
+The code is in `lib/mcp_controller.rb`.
+
+Off by default; set `PROVIDE_MCP: true` in `general.yml` to turn it on. It also needs the `mcp` gem
+from `Gemfile.theme`, which deploys install. Each tool call writes a `[mcp]` line to the Rails log.
+
+```bash
+curl https://www-staging.righttoknow.org.au/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
 ## Authorities
 
 ### Adding new authorities

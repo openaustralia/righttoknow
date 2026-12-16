@@ -15,6 +15,13 @@ Rails.application.routes.draw do
   # See lib/whatismyip_controller.rb. Controller 404s unless PROVIDE_WHATISMYIP is on.
   get '/whatismyip' => 'whatismyip#index'
 
+  # Model Context Protocol endpoint for AI assistants. See lib/mcp_controller.rb.
+  # Controller 404s unless PROVIDE_MCP is on and the mcp gem is installed. MCP
+  # clients POST; the gem answers GET and DELETE with "405 Method not allowed",
+  # which the protocol allows from a server that offers no stream and keeps no
+  # session.
+  match '/mcp' => 'mcp#create', via: %i[get post delete]
+
   # We used to have a dedicated people page which was made in this theme.
   # Now that same information has been merged into the statistics page
   # in the main project there is no need for our version. Just to be
