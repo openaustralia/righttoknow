@@ -229,6 +229,15 @@ a.link_button_green_large {
   border-bottom: none;
   a {
     @extend %menu-item;
+    // The global a:visited and a:hover rules come later with the same
+    // specificity, so without this visited links turn $link-color (3.16:1
+    // on the bar). Not in %menu-item: @extend drops these as redundant.
+    &:visited,
+    &:hover,
+    &:active,
+    &:focus {
+      color: $color_primary_text;
+    }
     @media( min-width: $main_menu-mobile_menu_cutoff ) {
       padding: 0.875em 1em;
     }
