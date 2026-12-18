@@ -26,7 +26,8 @@
   &:hover,
   &:active,
   &:focus {
-    background-color: lighten($color_primary, 25%);
+    // Between the bar and the sand selected tab, so the two don't look alike
+    background-color: lighten($color_primary, 10%);
   }
 }
 
