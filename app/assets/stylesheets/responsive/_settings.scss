@@ -27,7 +27,9 @@ $color_cyan: #00dcf0;
 $color_neutral_light: $color_sand;
 $color_neutral_dark: $color_black;
 $color_primary: #87CDDE;
-$color_primary_text: #224A5A;
+// The logo's text colour. WCAG: do not lighten - nav links on $topnav_bg
+// need 4.5:1 for AA (4.91:1)
+$color_primary_text: #004455;
 
 $color_secondary: $color_yellow;
 
