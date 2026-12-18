@@ -7,7 +7,7 @@
 .js-loaded {
   .account-link {
     &:after {
-      border-top-color: rgba(255,255,255,0.4);
+      border-top-color: $color_primary_text;
     }
   }
 }
@@ -28,14 +28,14 @@
   }
   a:link,
   a:visited {
-    color: #fff;
+    color: $color_primary_text;
     cursor: pointer;
     text-decoration: none;
     &:hover,
     &:active,
     &:focus {
-      color: #fff;
-      background-color: rgba(0, 0, 0, 0.1);
+      color: $color_primary_text;
+      background-color: lighten($color_primary, 25%);
     }
     @include respond-min( $main_menu-mobile_menu_cutoff ){
       color: $link-color;
@@ -643,9 +643,9 @@ div.correspondence {
 .view_html_prefix {
   font-family: $font-family;
   background-color: $color_primary;
-  color: transparentize($color_white, 0.2);
+  color: $color_primary_text;
   a {
-    color: $color_white;
+    color: $color_primary_text;
   }
   .view_html_logo, .view_html_description, .view_html_download_link {
     padding-top: 1em;
