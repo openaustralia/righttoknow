@@ -836,6 +836,7 @@ dt {
   }
   .new-request__make-new-requests {
     @include button-base;
+    @include bold-text-smoothing;
     background-color: $hero-cta-bg;
     color: $color_black;
     &:hover,
