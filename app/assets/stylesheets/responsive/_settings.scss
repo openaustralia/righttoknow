@@ -54,7 +54,7 @@ $error-color: $color_red;
 $action-color: $color_orange;
 
 $banner_inner_bg: $color_primary;
-$topnav_bg: darken($color_primary, 10%);
+$topnav_bg: darken($color_primary, 8%);
 
 // Derived tokens - named results of the colour maths used across the theme
 // Note: avoid Foundation variable names here (e.g. $button-bg-hover) - the
