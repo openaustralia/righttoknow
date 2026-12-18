@@ -41,8 +41,8 @@ $font-family: $body-font-family;
 $form_input-bg: $color_white;
 $form-label-font-color: $color_black;
 
-// WCAG: do not lighten - white text on the brand cyan fails AA contrast
-$button-bg: darken($color_cyan, 10%);
+// WCAG: do not lighten - white text on this needs 4.5:1 for AA (4.77:1 at 20%)
+$button-bg: darken($color_cyan, 20%);
 $button-color: $color_white;
 
 $status-success: darken($color_green, 18%);
