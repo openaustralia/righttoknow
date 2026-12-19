@@ -18,6 +18,14 @@ Rails.configuration.to_prepare do # rubocop:disable Metrics/BlockLength
 
     def house_rules; end
 
+    # Same gate as the host's one time password pages, so the help doesn't
+    # describe a feature that isn't switched on.
+    def account_management
+      return if AlaveteliConfiguration.enable_two_factor_auth
+
+      raise ActiveRecord::RecordNotFound, 'Page not enabled'
+    end
+
     private
 
     def set_history

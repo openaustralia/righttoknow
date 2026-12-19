@@ -155,7 +155,7 @@ reloading in development, per the comment in each file):
 - **`announcement_patches.rb`** — the backport of announcement styles and rich
   text from the unmerged upstream pull request (see the note at the top). It
   lists everything to delete once upstream releases it.
-- **`controller_patches.rb`** — patches `AlaveteliPro::PlansController` (adds
+- **`controller_patches.rb`** — adds `HelpController#house_rules` and `#account_management` (the latter 404s unless `ENABLE_TWO_FACTOR_AUTH` is on), and patches `AlaveteliPro::PlansController` (adds
   the `coupon_preview` JSON endpoint, rate-limited per user, that live-previews
   a Stripe coupon's discount before checkout) and
   `AlaveteliPro::SubscriptionsController` (enforces a coupon's `interval`
@@ -303,6 +303,13 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   blocks. `DisposableAccounts` tags existing accounts `disposable_email` and
   does nothing else. See `doc/adr/0009-disposable-email-checks-send-only-the-domain.md`
   and "Disposable email domains" in `README.md`.
+- **Two factor authentication**: `ENABLE_TWO_FACTOR_AUTH` gates enrolment, backup
+  codes and the password-change challenge, not sign in. A **reset** is Ben
+  removing it from the Rails console after an identity check (`user.disable_otp`,
+  then `save`); **disabling** is the person doing it from their own signed in
+  session. There is no self-service recovery route. Administrators are not required to enrol. See
+  `doc/adr/0010-two-factor-recovery-is-a-manual-reset.md`,
+  `doc/two-factor-reset-runbook.md` and `/help/account_management`.
 
 ## Working with AI tools
 

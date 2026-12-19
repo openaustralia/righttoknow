@@ -549,6 +549,19 @@ Locally, set `USERCHECK_API_KEY` in `config/general.yml` of the host app to try 
 (`spec/user_check*_spec.rb`, `spec/disposable_accounts_spec.rb`) fake the
 API and need no key.
 
+### Two factor authentication
+
+`ENABLE_TWO_FACTOR_AUTH` gates the enrolment pages, backup codes, the profile links and the password-change challenge.
+It does not gate sign in: anyone who has enrolled is challenged even if the flag is later turned off.
+Staging and production set it in the infrastructure repository's `general.yml.j2`, not in this repository.
+`config/general-righttoknow.yml.example` sets it to `true` for development.
+That file is copied only when `alaveteli/config/general-righttoknow.yml` does not exist, so an existing checkout needs `ENABLE_TWO_FACTOR_AUTH: true` added by hand.
+
+Anyone can enrol, and administrators are not required to.
+There is no self-service recovery: a lost authenticator is reset by hand from the Rails console, following [the reset runbook](doc/two-factor-reset-runbook.md).
+See [ADR 0010](doc/adr/0010-two-factor-recovery-is-a-manual-reset.md).
+The help copy is at `/help/account_management`, shown (with its sidebar link and the privacy page's line about it) only while the flag is on.
+
 ### First-time server setup
 
 After the [infrastructure repo](https://github.com/openaustralia/infrastructure) has provisioned the host, the shared path needs the config files in place before the first deploy. The deploy itself auto-creates any missing shared directories (cache, logs, storage, xapian indexes, vendored bundle, etc.) on each run via `deploy:check_shared`.

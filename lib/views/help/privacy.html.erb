@@ -17,6 +17,9 @@
 This is a permanent public archive, and we do not normally delete requests (<a href="#delete_requests">more details</a>).</li>
 <li><strong>Your account.</strong> When you sign up we store your name and your email address.
 We store your password in scrambled (hashed) form, so we can't read it.
+<% if AlaveteliConfiguration.enable_two_factor_auth %>
+If you turn on two factor authentication, we also store its secret and your backup codes, encrypted. Turning it off removes your backup codes. The secret stays on your account record, unused, until you set it up again or the record is deleted. Closing your account does not delete it.
+<% end %>
 We keep a record of email address changes.
 If you add "about me" text or a profile photo, we store that too.
 Your "about me" text and your comments are published.</li>

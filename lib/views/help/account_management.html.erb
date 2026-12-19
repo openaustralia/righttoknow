@@ -1,0 +1,123 @@
+<% @title = "Account management" %>
+<%= render :partial => 'sidebar' %>
+<div id="left_column_flip" class="left_column_flip">
+  <h1><%= @title %></h1>
+
+  <p>
+    You can manage your <%= site_name %> account from your profile page when
+    you are signed in. This includes using two factor authentication to make
+    your account more secure.
+  </p>
+
+  <h2 id="two_factor_authentication">
+    Two factor authentication
+    <a href="#two_factor_authentication">#</a>
+  </h2>
+
+  <p>
+    Two factor authentication adds an extra check when you use your account.
+    After you enter your password, you are asked for a six-digit code from an
+    authenticator app on your phone. This helps protect your account if someone
+    else learns your password.
+  </p>
+
+  <p>
+    It is optional. To use it you need an authenticator app, such as Google
+    Authenticator, Microsoft Authenticator, Authy, or any other app that makes
+    one-time codes.
+  </p>
+
+  <h3 id="turn_on_2fa">
+    How to turn it on
+    <a href="#turn_on_2fa">#</a>
+  </h3>
+
+  <ol>
+    <li>Sign in to your <%= site_name %> account.</li>
+    <li>
+      Open your profile page and choose <strong>Improve your account security</strong>.
+    </li>
+    <li>Choose <strong>Enable two factor authentication</strong>.</li>
+    <li>
+      In your authenticator app, add a new account. Scan the QR code shown, or
+      type in the secret code.
+    </li>
+    <li>
+      Enter the six-digit code from your app to finish. You will then be shown
+      your backup codes.
+    </li>
+  </ol>
+
+  <p>
+    If you are already signed in, you can go straight to your
+    <%= link_to 'two factor authentication settings', one_time_password_path %>.
+  </p>
+
+  <h3 id="backup_codes">
+    Backup codes
+    <a href="#backup_codes">#</a>
+  </h3>
+
+  <p>
+    When you turn on two factor authentication you are given a list of backup
+    codes. They are shown only once, so save them somewhere safe, such as a
+    password manager, or print them and keep the copy somewhere secure.
+  </p>
+
+  <p>
+    Each backup code works once, in place of a code from your app. You can make
+    a new set from your settings page, where you will need to enter a current
+    code from your app. A new set replaces the old one.
+  </p>
+
+  <h3 id="signing_in_with_2fa">
+    Signing in
+    <a href="#signing_in_with_2fa">#</a>
+  </h3>
+
+  <p>
+    Sign in with your email address and password as usual. You are then asked
+    for a code from your authenticator app, or one of your backup codes. You are
+    also asked for a code when you change your password.
+  </p>
+
+  <h3 id="change_or_disable_2fa">
+    Changing or turning off two factor authentication
+    <a href="#change_or_disable_2fa">#</a>
+  </h3>
+
+  <p>
+    You can make new backup codes or turn off two factor authentication from
+    your <%= link_to 'settings', one_time_password_path %>. You will need to
+    enter a current code from your app to do either. If you turn it off,
+    only your password protects your account. To use a different authenticator
+    app, turn it off and set it up again.
+  </p>
+
+  <h3 id="locked_out">
+    If you cannot sign in
+    <a href="#locked_out">#</a>
+  </h3>
+
+  <p>
+    <strong>We cannot recover a lost authenticator by email alone.</strong>
+    That is the point of two factor authentication: a password reset email
+    does not get you past it.
+  </p>
+
+  <p>
+    If you have lost both your authenticator app and your backup codes,
+    <%= link_to 'contact us', help_contact_path %> from the email address your
+    account uses. We will also ask for the month and year you signed up. If we
+    cannot check both, we cannot turn two factor authentication off for you, and
+    you may lose access to the account.
+  </p>
+
+  <p>
+    Resets are done by hand by one person, so they are not instant. Once it is
+    done, you can sign in with your password alone and set up two factor
+    authentication again.
+  </p>
+
+  <%= render partial: 'history' %>
+</div>
