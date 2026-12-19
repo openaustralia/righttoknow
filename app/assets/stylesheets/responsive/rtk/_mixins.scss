@@ -7,16 +7,27 @@
   white-space: nowrap;
 }
 
+// On macOS, bold text renders heavier with the default font smoothing,
+// which blurs the nav and button labels. Grayscale smoothing keeps them
+// crisp. Only for bold UI text, as it makes regular text look thinner.
+// These properties only take effect on macOS.
+@mixin bold-text-smoothing {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 /* General styling of nav menu items */
 %menu-item {
   text-decoration: none;
   color: $color_primary_text;
   font-weight: bold;
+  @include bold-text-smoothing;
   transition: background-color 0.5s ease-out;
   &:hover,
   &:active,
   &:focus {
-    background-color: lighten($color_primary, 25%);
+    // Between the bar and the sand selected tab, so the two don't look alike
+    background-color: lighten($color_primary, 10%);
   }
 }
 
@@ -71,6 +82,7 @@
 
 @mixin button-primary($args...) {
   @include button-base($args...);
+  @include bold-text-smoothing;
   color: $color_white;
   background-color: $button-bg;
   border: none;
