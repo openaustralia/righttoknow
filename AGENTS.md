@@ -319,9 +319,9 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   real controllers/routes/views against StripeMock (a full fake Stripe, not a
   stub of app code), and that is the pattern to follow for new specs. Note
   that `spec/features/screenshots_feature.rb` is not that pattern: it is not
-  named `_spec.rb`, so a default rspec run skips it, and its header comment
-  lists an unmerged upstream Alaveteli PR, extra host gems and
-  `config/general.yml` changes needed before it runs. But be pragmatic, not
+  named `_spec.rb`, so a default rspec run skips it, and it needs extra host
+  gems, Chrome libraries and `config/general.yml` changes before it runs (see
+  "Refreshing the Pro page screenshots" in `README.md`). But be pragmatic, not
   dogmatic: the existing suite does stub when the real alternative is
   genuinely worse, e.g. the rate limiter double in
   `coupon_preview_rate_limit_spec.rb` (the real limiter is PStore-backed
