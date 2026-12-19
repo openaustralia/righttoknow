@@ -24,7 +24,7 @@ group :deployment do
   gem 'capistrano-rbenv', '~> 2.2'
   gem 'capistrano-tagging3', '~> 2.0'
   gem 'ed25519', '~> 1.3'
-  gem 'net-ssh', '~> 7.2.0'
+  gem 'net-ssh', '~> 8.3'
   gem 'net-ssh-gateway', '>= 1.1.0', '< 3.0.0'
   # aws-sdk-ec2 (via capistrano-aws) needs an XML library at runtime and this
   # bundle has no Rails to provide one; rexml is the lightest choice.
