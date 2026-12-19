@@ -22,3 +22,9 @@ gem 'sentry-ruby', '~> 7.0'
 gem 'sentry-sidekiq', '~> 7.0'
 # Profiler used by Sentry profiling (requires Ruby 3.2+)
 gem 'vernier', '~> 1.10'
+
+# Model Context Protocol transport for the /mcp endpoint in
+# lib/mcp_controller.rb, which is not found unless PROVIDE_MCP is set. The
+# official Ruby SDK (https://github.com/modelcontextprotocol/ruby-sdk,
+# Apache-2.0). It releases often, so pin the minor as well.
+gem 'mcp', '~> 1.14.0'
