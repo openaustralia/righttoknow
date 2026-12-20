@@ -32,18 +32,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # lychee is downloaded from its GitHub release rather than run through
+      # lycheeverse/lychee-action. Scheduled runs of this workflow ended in
+      # "startup_failure" with no jobs, which is how GitHub reports a workflow
+      # that uses an action the repository or organisation does not allow. The
+      # only actions left are the ones rubocop.yml already uses.
+      - name: Install lychee
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lychee-bin"
+          curl -fsSL --retry 3 "https://github.com/lycheeverse/lychee/releases/latest/download/lychee-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/lychee-bin"
+          "$(find "$RUNNER_TEMP/lychee-bin" -name lychee -type f | head -n 1)" --version
+
       - name: Check links
         id: lychee
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: >-
-            --config .github/lychee.toml
+        # Failing links are reported through the rolling issue, so this step
+        # records lychee's exit code and the next step decides whether the job
+        # fails.
+        run: |
+          set +e
+          mkdir -p lychee
+          "$(find "$RUNNER_TEMP/lychee-bin" -name lychee -type f | head -n 1)" \
+            --config .github/lychee.toml \
+            --format markdown \
+            --output lychee/out.md \
             'lib/views/help/**/*'
-          output: lychee/out.md
-          jobSummary: true
-          # Failing links are reported through the rolling issue, so the next
-          # step decides whether the job fails.
-          fail: false
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f lychee/out.md ]; then cat lychee/out.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Update rolling issue
         env:
