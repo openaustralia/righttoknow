@@ -83,6 +83,8 @@
 body{
   background-color: $body-bg;
   color: $body-font-color;
+  // Wrap long URLs and other unbroken text that would be wider than the screen
+  overflow-wrap: break-word;
 }
 
 .entirebody {
