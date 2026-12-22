@@ -20,7 +20,7 @@ jobs:
 
       - run: git -C tags.git for-each-ref --count=1 --sort=-refname --merged="$GITHUB_REF" --exclude="$GITHUB_REF" --format='tag=%(refname:short)' "refs/tags/${name}_*" | tee -a "$GITHUB_ENV"
 
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --notes-start-tag "$tag" --verify-tag --prerelease="$PRERELEASE"
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --notes-start-tag "$tag" --verify-tag --prerelease="$PRERELEASE" || gh release view "$GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
