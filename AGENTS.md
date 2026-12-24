@@ -139,9 +139,11 @@ The entry point the host app requires. It:
 
 ### Monkey-patch files (`lib/*_patches.rb`)
 
-Each patches host Alaveteli classes via `class_eval` inside a
-`Rails.configuration.to_prepare` block (required so patches survive class
-reloading in development, per the comment in each file):
+Most patch host Alaveteli classes with `class_eval` or `prepend` inside a
+`Rails.configuration.to_prepare` block, so patches survive class reloading in
+development. Two differ: the `Legislation` patch at the top of
+`model_patches.rb` sits outside that block, and `patch_mailer_paths.rb` only
+prepends the theme's mailer view path.
 
 - **`model_patches.rb`** — the core of Right To Know's multi-jurisdiction
   support. Adds `PublicBody#jurisdiction` (derived from Alaveteli tags: `ACT`,
@@ -220,8 +222,7 @@ role-specific marketing partials under `pages/marketing_roles/`), `general/*`
 
 Standard Rails asset pipeline layout, prepended ahead of the host's own asset
 paths (see above). `lib/alavetelitheme.rb` also explicitly registers
-`event_tracking.js`, `personal_message_toggler.js`, and
-`alaveteli_pro/coupon_preview.js`, and `alaveteli_pro/advice_deadline.js` for
+`alaveteli_pro/coupon_preview.js` and `alaveteli_pro/advice_deadline.js` for
 precompilation.
 
 ### Translations (`locale-theme/en/app.po`)
@@ -313,8 +314,6 @@ only). Run via `rails runner` from the **host app**, not this repo — see
 
 ## Working with AI tools
 
-- Don't flatter, over-praise, or write to keep the conversation pleasant. Skip
-  stock enthusiasm like "Great question!" and focus on what actually helps.
 - If the human's premise or approach looks wrong, say so before proceeding.
   Don't silently go along with it to avoid friction.
 - Don't add abstractions, refactors, or generality beyond what was asked —
