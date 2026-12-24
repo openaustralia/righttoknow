@@ -57,6 +57,9 @@ require File.expand_path('sentry_config.rb', __dir__)
 # A new controller (not a patch to an existing one) - see its own file for why
 require File.expand_path('whatismyip_controller.rb', __dir__)
 
+# Read-only MCP endpoint for AI assistants. Off unless PROVIDE_MCP is set.
+require File.expand_path('mcp_controller.rb', __dir__)
+
 # Account housekeeping (#1095, #1096) - see "Account housekeeping" in README.md
 require File.expand_path('dormant_accounts.rb', __dir__)
 require File.expand_path('dormant_account_mailer.rb', __dir__)
