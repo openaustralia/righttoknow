@@ -120,6 +120,10 @@ bundle exec rubocop
 `.rubocop_todo.yml` holds a shrinking baseline of pre-existing offences; new
 code should not add to it, and it's worth clearing entries you touch anyway.
 
+Qlty (`.qlty/qlty.toml`) runs RuboCop plus checks for the other file types. `qlty check` covers the files your branch
+changes. RuboCop formats Ruby, and `.editorconfig` covers everything else. When you update RuboCop, change the version in
+`.qlty/qlty.toml` to match `Gemfile.lock`.
+
 ## Architecture
 
 ### Theme loading (`lib/alavetelitheme.rb`)
