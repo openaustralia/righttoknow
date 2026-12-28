@@ -8,6 +8,9 @@ name: "Rubocop"
 
 on:
   pull_request:
+  push:
+    branches:
+      - staging
 
 jobs:
   rubocop:

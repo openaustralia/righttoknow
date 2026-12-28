@@ -151,7 +151,7 @@ prepends the theme's mailer view path.
   per-jurisdiction response deadlines (`reply_late_after_days`), working vs.
   calendar day counting, which FOI legislation (`foi`/`eir`/`gipa`/`rti`)
   applies, and whether internal review is offered (`no_internal_review?`).
-  See the Authorities/Jurisdictions tables in `README.md` for the full tag
+  See the Authorities/Jurisdictions tables in `docs/authorities.md` for the full tag
   scheme — any change to jurisdiction logic should stay consistent with
   those tables.
 - **`announcement_patches.rb`** — the backport of announcement styles and rich
@@ -161,7 +161,7 @@ prepends the theme's mailer view path.
   the `coupon_preview` JSON endpoint, rate-limited per user, that live-previews
   a Stripe coupon's discount before checkout) and
   `AlaveteliPro::SubscriptionsController` (enforces a coupon's `interval`
-  metadata restriction — see "Pro subscriptions" in `README.md` — by halting
+  metadata restriction — see `docs/pro-subscriptions.md` — by halting
   via `before_action` redirect *before* a subscription is created, since
   checking `flash[:error]` after the fact would still charge the customer).
   Both halves must stay in sync: whatever the preview accepts, checkout must
@@ -234,7 +234,7 @@ Theme-specific/overriding translation strings, checked before the host's own
 
 Deployed via Capistrano 3, run from *this* repository against the host
 Alaveteli codebase (`Capfile`, `config/deploy.rb`, `config/deploy/{staging,production}.rb`).
-See "Deployment" in `README.md` for the full command list
+See `docs/deployment.md` for the full command list
 (`bundle exec cap staging deploy`, `deploy:migrate`, `deploy:restart`,
 `xapian:destroy_and_rebuild_index`) and the one-time server bootstrap
 (shared config files Capistrano expects to already exist under `shared/`).
@@ -247,7 +247,7 @@ Populates a development/test Alaveteli instance with realistic-but-safe data
 (real public authority names/tags pulled from production's public CSV export,
 but every authority gets a dummy `@example.com` request email; dummy requests
 only). Run via `rails runner` from the **host app**, not this repo — see
-"Seeding test data" in `README.md` for exact commands and env vars
+"Seeding test data" in `docs/development.md` for exact commands and env vars
 (`SEED_CSV_URL`, `SEED_CSV_PATH`, `SEED_BODIES_PER_TAG`,
 `SEED_REBUILD_INDEX`). Refuses to run in `production`.
 
@@ -256,19 +256,19 @@ only). Run via `rails runner` from the **host app**, not this repo — see
 - **Jurisdictions**: Right To Know covers Federal plus all 8 AU states/territories,
   each with its own response deadline, working/calendar day counting, and
   governing legislation, all keyed off Alaveteli authority tags (see
-  `model_patches.rb` and the Jurisdictions/Categories tables in `README.md`).
-  When adding a new jurisdiction, `README.md`'s "Adding more jurisdictions"
-  section lists every help page and view that also needs updating.
+  `model_patches.rb` and the Jurisdictions/Categories tables in `docs/authorities.md`).
+  When adding a new jurisdiction, the "Adding more jurisdictions" section there
+  lists every help page and view that also needs updating.
 - **Authorities**: guidance on whether an agency warrants its own authority,
   state-name formatting conventions, request-email preference order, public
-  notes, and short names is all in `README.md` under "Authorities" — read it
+  notes, and short names is all in `docs/authorities.md` — read it
   before making bulk authority-data changes.
 - **Pro coupons**: Stripe coupons restrict by product, not by individual price,
   so a monthly-only coupon can't be stopped from discounting the annual plan
   using Stripe's own `applies_to`. This theme layers its own restriction via
   a coupon `interval` metadata key, enforced identically in the checkout path
   and the live price-preview endpoint (both in `controller_patches.rb`). See
-  "Pro subscriptions" in `README.md`.
+  `docs/pro-subscriptions.md`.
 - **Account lifecycle**: an **unused account** is the host's `User.unused`
   scope (no content, no admin/pro role, no retained `user_sign_ins` row); it
   says nothing about whether the address was confirmed or the account banned. A
@@ -283,7 +283,7 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   those four terms rather than drifting to "inactive", "stale" or "abandoned".
   See `doc/adr/0003-dormant-account-deletion-is-three-ordered-passes.md`,
   `doc/adr/0004-bounces-arrive-at-the-blackhole-address.md`, and "Account
-  housekeeping" in `README.md`.
+  housekeeping" in `docs/deployment.md`.
 - **Attachment masking**: the **masking job** is the host's
   `FoiAttachmentMaskJob`, which applies censor rules to one attachment and sets
   `masked_at`; the wait page re-enqueues it until that is set. Its uniqueness
@@ -303,7 +303,7 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   `UserSpamScorer::DEFAULT_SPAM_SCORE_THRESHOLD`), so a disposable domain alone
   blocks. `DisposableAccounts` tags existing accounts `disposable_email` and
   does nothing else. See `doc/adr/0009-disposable-email-checks-send-only-the-domain.md`
-  and "Disposable email domains" in `README.md`.
+  and "Disposable email domains" in `docs/deployment.md`.
 - **Two factor authentication**: `ENABLE_TWO_FACTOR_AUTH` gates enrolment, backup
   codes and the password-change challenge, not sign in. A **reset** is Ben
   removing it from the Rails console after an identity check (`user.disable_otp`,
@@ -327,7 +327,7 @@ only). Run via `rails runner` from the **host app**, not this repo — see
   that `spec/features/screenshots_feature.rb` is not that pattern: it is not
   named `_spec.rb`, so a default rspec run skips it, and it needs extra host
   gems, Chrome libraries and `config/general.yml` changes before it runs (see
-  "Refreshing the Pro page screenshots" in `README.md`). But be pragmatic, not
+  "Refreshing the Pro page screenshots" in `docs/pro-subscriptions.md`). But be pragmatic, not
   dogmatic: the existing suite does stub when the real alternative is
   genuinely worse, e.g. the rate limiter double in
   `coupon_preview_rate_limit_spec.rb` (the real limiter is PStore-backed
@@ -405,6 +405,6 @@ The five canonical triage roles map to `needs-triage`, `needs-info`,
 ### Domain docs
 
 Single-context. The glossary role is played by "Key domain knowledge" above
-plus `README.md` for vocabulary; decision records are ADRs in `doc/adr/`
+plus `docs/authorities.md` and `docs/pro-subscriptions.md` for vocabulary; decision records are ADRs in `doc/adr/`
 (singular `doc/`, since `docs/` is reserved for application material). See
 `.agents/domain.md`.
