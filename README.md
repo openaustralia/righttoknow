@@ -16,9 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/openaustralia/righttoknow/actions/workflows/rubocop.yml"><img src="https://img.shields.io/github/actions/workflow/status/openaustralia/righttoknow/rubocop.yml?branch=staging&amp;style=flat-square&amp;label=lint" alt="Lint status"></a>
   <a href="MIT-LICENSE"><img src="https://img.shields.io/badge/licence-MIT-04404f?style=flat-square" alt="Licence: MIT"></a>
-  <a href="#contributing"><img src="https://img.shields.io/badge/contributions-welcome-3e7736?style=flat-square" alt="Contributions welcome"></a>
 </p>
 
 ## Introduction

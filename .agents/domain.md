@@ -14,8 +14,9 @@ for application-related material.
 
 - **`AGENTS.md`**, "Key domain knowledge" - the glossary role. Jurisdictions,
   authorities and Pro coupons, with the reasoning behind each.
-- **`README.md`** - the reference tables the glossary points at: Jurisdictions,
-  Categories, Authorities, Pro subscriptions, and "Adding more jurisdictions".
+- **`docs/authorities.md`** and **`docs/pro-subscriptions.md`** - the reference
+  tables the glossary points at: Jurisdictions, Categories, Authorities, Pro
+  subscriptions, and "Adding more jurisdictions".
 - **`doc/adr/`** - the decision records. Cross-cutting engineering decisions
   that aren't tied to one file or area. Read the ADRs touching the area you're
   about to work in.
@@ -34,7 +35,7 @@ as a comment there instead, explaining why.
 
 When your output names a domain concept (in an issue title, a refactor proposal,
 a hypothesis, a test name), use the term as defined in "Key domain knowledge" and
-`README.md`. Don't drift to synonyms those explicitly avoid. This repo overlays a
+those two pages. Don't drift to synonyms those explicitly avoid. This repo overlays a
 much larger host app, so host Alaveteli vocabulary matters too: an
 `InfoRequest`, an `IncomingMessage`, an authority **tag** driving jurisdiction
 rules. Prefer the host's name for a host concept over inventing a theme-local
