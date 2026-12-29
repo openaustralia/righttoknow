@@ -24,6 +24,11 @@ module MessageJson
     Rails.application.routes.url_helpers
   end
 
+  # The message's place on its request page
+  def self.page_url(message, anchor)
+    routes.show_request_url(message.info_request.url_title, host: AlaveteliConfiguration.domain, anchor: anchor)
+  end
+
   # Links each message event, in the request JSON and the feeds, to its message
   module EventJson
     def json_for_api(...)
@@ -51,6 +56,7 @@ module MessageJson
     def json_for_api
       {
         id: id,
+        url: MessageJson.page_url(self, "incoming-#{id}"),
         sent_at: sent_at,
         from_name: safe_from_name,
         body: body_for_api,
@@ -79,6 +85,7 @@ module MessageJson
     def json_for_api
       {
         id: id,
+        url: MessageJson.page_url(self, "outgoing-#{id}"),
         message_type: message_type,
         what_doing: what_doing,
         last_sent_at: last_sent_at,

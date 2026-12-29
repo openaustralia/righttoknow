@@ -39,6 +39,11 @@ RSpec.describe 'JSON for a single message', type: :request do
       expect(json['body']).to be_present
     end
 
+    it 'links back to the message on the request page' do
+      get path
+      expect(json['url']).to eq(host_url("/request/#{info_request.url_title}##{anchor}"))
+    end
+
     it 'is not found or linked to when the setting is off' do
       stub_message_json_setting(false)
       get path
@@ -109,6 +114,7 @@ RSpec.describe 'JSON for a single message', type: :request do
   context 'with an incoming message' do
     let(:event) { FactoryBot.create(:response_event) }
     let(:message) { event.incoming_message }
+    let(:anchor) { "incoming-#{message.id}" }
     let(:path) { "/request/#{info_request.url_title}/incoming/#{message.id}.json" }
     let(:body_word) { message.get_body_for_indexing.split.first }
 
@@ -118,6 +124,7 @@ RSpec.describe 'JSON for a single message', type: :request do
   context 'with an outgoing message' do
     let(:event) { FactoryBot.create(:sent_event) }
     let(:message) { event.outgoing_message }
+    let(:anchor) { "outgoing-#{message.id}" }
     let(:path) { "/request/#{info_request.url_title}/outgoing/#{message.id}.json" }
     let(:body_word) { message.get_body_for_text_display.split.last }
 
