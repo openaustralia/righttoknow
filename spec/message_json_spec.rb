@@ -183,3 +183,45 @@ RSpec.describe 'JSON for a message with quoted sections', type: :request do
     expect(JSON.parse(response.body)['body']).to eq("Original Message\n\nThe answer is 42")
   end
 end
+
+RSpec.describe 'Clearing cached message JSON after a censor rule changes' do
+  include ActiveJob::TestHelper
+
+  let!(:info_request) { FactoryBot.create(:info_request) }
+
+  before do
+    allow(AlaveteliConfiguration).to receive(:get).and_call_original
+    allow(AlaveteliConfiguration).to receive(:get).with('ENABLE_MESSAGE_JSON', false).and_return(true)
+    # NotifyCacheJob only queues itself when there is a Varnish to clear
+    allow(AlaveteliConfiguration).to receive(:varnish_hosts).and_return(['varnish'])
+    # Creating the request queues its own purge
+    clear_enqueued_jobs
+  end
+
+  {
+    'a user' => ->(request) { { user: request.user } },
+    'an authority' => ->(request) { { public_body: request.public_body } },
+    'every request' => ->(_request) { {} }
+  }.each do |scope, attributes|
+    it "clears each request's pages for a rule on #{scope}" do
+      rule = FactoryBot.build(:global_censor_rule, attributes.call(info_request))
+      perform_enqueued_jobs(only: InfoRequestExpireJob) { rule.expire_requests }
+
+      expect(NotifyCacheJob).to have_been_enqueued.with(info_request)
+    end
+  end
+
+  it 'clears them after the stored text is cleared, not before' do
+    expect(info_request).to receive(:expire).ordered
+    expect(NotifyCacheJob).to receive(:perform_later).with(info_request).ordered
+
+    InfoRequestExpireJob.new.perform(info_request)
+  end
+
+  it 'does nothing extra when the setting is off' do
+    allow(AlaveteliConfiguration).to receive(:get).with('ENABLE_MESSAGE_JSON', false).and_return(false)
+    InfoRequestExpireJob.perform_now(info_request)
+
+    expect(NotifyCacheJob).not_to have_been_enqueued
+  end
+end

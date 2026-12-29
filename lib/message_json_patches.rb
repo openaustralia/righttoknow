@@ -129,6 +129,15 @@ module MessageJson
       "^#{request_path(self)}/(incoming|outgoing)/[0-9]+\\.json"
     end
   end
+
+  # Clears each request from Varnish once its stored text is cleared. The host
+  # only does so for a censor rule on one request, and may do it too early.
+  module ExpireJobPurge
+    def perform(object, method = nil)
+      super
+      NotifyCacheJob.perform_later(object) if object.is_a?(InfoRequest) && MessageJson.enabled?
+    end
+  end
 end
 
 Rails.configuration.to_prepare do
@@ -137,7 +146,8 @@ Rails.configuration.to_prepare do
     IncomingMessage => MessageJson::IncomingMessageJson,
     OutgoingMessage => MessageJson::OutgoingMessageJson,
     FoiAttachment => MessageJson::AttachmentJson,
-    InfoRequest => MessageJson::RequestCachedUrls
+    InfoRequest => MessageJson::RequestCachedUrls,
+    InfoRequestExpireJob => MessageJson::ExpireJobPurge
   }.each do |klass, patch|
     klass.prepend(patch) unless klass.ancestors.include?(patch)
   end
