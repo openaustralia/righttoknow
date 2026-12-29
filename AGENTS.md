@@ -20,7 +20,7 @@ site), it belongs here. If it's a general Alaveteli fix or feature, it should
 go to the upstream [mysociety/alaveteli](https://github.com/mysociety/alaveteli)
 repo instead — this fork won't deploy an unaccepted upstream change.
 
-Two deliberate, temporary exceptions are backported here from unmerged
+Three deliberate, temporary exceptions are backported here from unmerged
 upstream pull requests:
 - announcement styles and rich text, from
   [pull request 9644](https://github.com/mysociety/alaveteli/pull/9644). It
@@ -31,6 +31,10 @@ upstream pull requests:
   [pull request 9777](https://github.com/mysociety/alaveteli/pull/9777).
   `lib/no_internal_review_patches.rb` lists everything to delete once Right To
   Know runs a release that includes it, and a spec fails as a reminder.
+- JSON for a single message of a request, from
+  [pull request 9873](https://github.com/mysociety/alaveteli/pull/9873).
+  `lib/message_json_patches.rb` lists everything to delete once Right To Know
+  runs a release that includes it, and a spec fails as a reminder.
 
 Don't backport any other upstream change unless a maintainer asks for it, and
 then follow the same pattern.
@@ -131,7 +135,7 @@ The entry point the host app requires. It:
   the same name at the same relative path.
 - Prepends this theme's `app/assets/{stylesheets,images,javascripts,fonts}` to
   the asset pipeline paths, so theme assets shadow host assets of the same name.
-- Requires the eight patch files below so their monkey-patches load at boot.
+- Requires the nine patch files below so their monkey-patches load at boot.
 - Registers `lib/config/custom-routes.rb` with the host's
   `$alaveteli_route_extensions` so its routes get drawn.
 - Wires FastGettext to check `locale-theme/en` for translations before falling
