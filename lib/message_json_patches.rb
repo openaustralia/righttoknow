@@ -5,12 +5,128 @@
 #
 # Once Right To Know runs an Alaveteli release that includes that change, delete
 # everything this backport added: this file, its `require` in
-# lib/alavetelitheme.rb and spec/message_json_spec.rb. The spec fails as a
-# reminder once the host has its own RequestMessagesController.
+# lib/alavetelitheme.rb, its routes in lib/config/custom-routes.rb and
+# spec/message_json_spec.rb. The spec fails as a reminder once the host has its
+# own RequestMessagesController.
+#
+# Differs from upstream only where this Alaveteli is older: messages can't be
+# erased yet, and the robots header is set here because the host has no shared
+# method for it.
 module MessageJson
   # Off unless a site turns it on, as upstream. `get` rather than a method,
   # because this host has no default for the setting.
   def self.enabled?
     AlaveteliConfiguration.get('ENABLE_MESSAGE_JSON', false)
+  end
+
+  # Only includes what a signed out visitor can read on the request page
+  module IncomingMessageJson
+    def json_for_api
+      {
+        id: id,
+        sent_at: sent_at,
+        from_name: safe_from_name,
+        body: body_for_api
+      }
+    end
+
+    private
+
+    # Includes quoted sections, as anyone can expand them on the request page
+    def body_for_api
+      return '' if Ability.guest.cannot?(:read, get_main_body_text_part)
+
+      get_main_body_text_unfolded.strip
+    rescue FoiAttachment::MissingAttachment
+      ''
+    end
+  end
+
+  # Only includes what a signed out visitor can read on the request page
+  module OutgoingMessageJson
+    def json_for_api
+      {
+        id: id,
+        message_type: message_type,
+        what_doing: what_doing,
+        last_sent_at: last_sent_at,
+        from_name: safe_from_name,
+        body: get_body_for_text_display
+      }
+    end
+  end
+
+  # Hiding an attachment can change the text of its message
+  module AttachmentJson
+    def cached_urls
+      super + [info_request.cached_messages_pattern]
+    end
+  end
+
+  # Clears the JSON from Varnish whenever the request page is cleared
+  module RequestCachedUrls
+    def cached_urls
+      super + [cached_messages_pattern]
+    end
+
+    # Matches the JSON of every message in this request
+    def cached_messages_pattern
+      "^#{request_path(self)}/(incoming|outgoing)/[0-9]+\\.json"
+    end
+  end
+end
+
+Rails.configuration.to_prepare do
+  {
+    IncomingMessage => MessageJson::IncomingMessageJson,
+    OutgoingMessage => MessageJson::OutgoingMessageJson,
+    FoiAttachment => MessageJson::AttachmentJson,
+    InfoRequest => MessageJson::RequestCachedUrls
+  }.each do |klass, patch|
+    klass.prepend(patch) unless klass.ancestors.include?(patch)
+  end
+
+  # See whatismyip_controller.rb for why the old constant is dropped first
+  Object.send(:remove_const, :RequestMessagesController) if Object.const_defined?(:RequestMessagesController, false)
+
+  # Serves the individual messages of a request as JSON.
+  #
+  # Only serves what a signed out visitor can read on the request page, so the
+  # response is the same for everyone and safe to cache.
+  # rubocop:disable Lint/ConstantDefinitionInBlock
+  class RequestMessagesController < ApplicationController
+    # rubocop:enable Lint/ConstantDefinitionInBlock
+
+    # Varnish won't cache a response that sets the locale cookie
+    skip_before_action :html_response, :store_gettext_locale
+
+    before_action :check_message_json_config
+    before_action :find_info_request
+
+    def incoming
+      render_message @info_request.incoming_messages.find(params[:id])
+    end
+
+    def outgoing
+      render_message @info_request.outgoing_messages.find(params[:id])
+    end
+
+    private
+
+    def check_message_json_config
+      raise ActiveRecord::RecordNotFound, 'Page not enabled' unless MessageJson.enabled?
+    end
+
+    def find_info_request
+      @info_request = InfoRequest.find_by!(url_title: params[:request_url_title])
+    end
+
+    def render_message(message)
+      headers['X-Robots-Tag'] = 'noindex, nofollow'
+      return render_hidden unless Ability.guest.can?(:read, message)
+
+      medium_cache
+      render json: message.json_for_api
+    end
   end
 end

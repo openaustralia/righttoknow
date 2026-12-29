@@ -17,6 +17,18 @@ Rails.application.routes.draw do
   get '/request/:request_url_title/report/thanks' => 'reports#thanks',
       as: :request_report_thanks
 
+  # JSON for a single message, see lib/message_json_patches.rb. Skipped once
+  # Alaveteli has its own, as naming the same route twice breaks every page.
+  unless Rails.root.join('app/controllers/request_messages_controller.rb').exist?
+    scope path: 'request/:request_url_title',
+          controller: 'request_messages',
+          format: true,
+          constraints: { format: 'json' } do
+      get 'incoming/:id', action: 'incoming', as: :request_incoming_message
+      get 'outgoing/:id', action: 'outgoing', as: :request_outgoing_message
+    end
+  end
+
   # See lib/whatismyip_controller.rb. Controller 404s unless PROVIDE_WHATISMYIP is on.
   get '/whatismyip' => 'whatismyip#index'
 
