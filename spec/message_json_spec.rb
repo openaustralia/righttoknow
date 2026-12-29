@@ -39,10 +39,13 @@ RSpec.describe 'JSON for a single message', type: :request do
       expect(json['body']).to be_present
     end
 
-    it 'is not found when the setting is off' do
+    it 'is not found or linked to when the setting is off' do
       stub_message_json_setting(false)
       get path
       expect(response).to have_http_status(:not_found)
+
+      get "/request/#{info_request.url_title}.json"
+      expect(response.body).not_to include('message_url')
     end
 
     it 'can be cached, and is not for search engines' do
@@ -50,6 +53,12 @@ RSpec.describe 'JSON for a single message', type: :request do
       expect(response.headers).to include('Cache-Control' => 'max-age=3600, public',
                                           'X-Robots-Tag' => 'noindex, nofollow')
       expect(response.headers['Set-Cookie']).to be_nil
+    end
+
+    it 'is linked from the JSON of the request' do
+      get "/request/#{info_request.url_title}.json"
+      json_event = json['info_request_events'].find { |e| e['id'] == event.id }
+      expect(json_event['message_url']).to eq(host_url(path))
     end
 
     it 'is cleared from Varnish with the request page' do
@@ -113,6 +122,21 @@ RSpec.describe 'JSON for a single message', type: :request do
     let(:body_word) { message.get_body_for_text_display.split.last }
 
     it_behaves_like 'a public message'
+  end
+
+  it 'is explained on the API help page only when the setting is on' do
+    get '/help/api'
+    expect(response.body).to include('message_url')
+
+    stub_message_json_setting(false)
+    get '/help/api'
+    expect(response.body).not_to include('message_url')
+  end
+
+  it 'links from an event without loading its message' do
+    event = InfoRequestEvent.find(FactoryBot.create(:response_event).id)
+    event.json_for_api(false)
+    expect(event.association(:incoming_message)).not_to be_loaded
   end
 
   context 'with attachments' do

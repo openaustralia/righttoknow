@@ -6,8 +6,9 @@
 # Once Right To Know runs an Alaveteli release that includes that change, delete
 # everything this backport added: this file, its `require` in
 # lib/alavetelitheme.rb, its routes in lib/config/custom-routes.rb and
-# spec/message_json_spec.rb. The spec fails as a reminder once the host has its
-# own RequestMessagesController.
+# spec/message_json_spec.rb. In lib/views/help/api.html.erb, swap
+# `MessageJson.enabled?` for `AlaveteliConfiguration.enable_message_json`. The
+# spec fails as a reminder once the host has its own RequestMessagesController.
 #
 # Differs from upstream only where this Alaveteli is older: messages can't be
 # erased yet, and the robots header is set here because the host has no shared
@@ -21,6 +22,28 @@ module MessageJson
 
   def self.routes
     Rails.application.routes.url_helpers
+  end
+
+  # Links each message event, in the request JSON and the feeds, to its message
+  module EventJson
+    def json_for_api(...)
+      return super unless MessageJson.enabled?
+      return super unless is_incoming_message? || is_outgoing_message?
+
+      super.merge(message_url: message_json_url)
+    end
+
+    # Where to get the text of this event's message. Built from the ids alone,
+    # so that listing events doesn't load every message. The URL checks access.
+    def message_json_url
+      options = { host: AlaveteliConfiguration.domain, format: 'json' }
+
+      if is_incoming_message?
+        MessageJson.routes.request_incoming_message_url(info_request.url_title, incoming_message_id, options)
+      else
+        MessageJson.routes.request_outgoing_message_url(info_request.url_title, outgoing_message_id, options)
+      end
+    end
   end
 
   # Only includes what a signed out visitor can read on the request page
@@ -103,6 +126,7 @@ end
 
 Rails.configuration.to_prepare do
   {
+    InfoRequestEvent => MessageJson::EventJson,
     IncomingMessage => MessageJson::IncomingMessageJson,
     OutgoingMessage => MessageJson::OutgoingMessageJson,
     FoiAttachment => MessageJson::AttachmentJson,

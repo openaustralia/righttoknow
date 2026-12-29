@@ -203,7 +203,8 @@ prepends the theme's mailer view path.
   `/request/<url_title>/incoming/<id>.json` and `/outgoing/<id>.json`, from the
   unmerged upstream pull request (see the note at the top). It's off unless
   `ENABLE_MESSAGE_JSON` is `true` in `general.yml`. It only serves what a signed
-  out visitor can read, and adds the new URLs to the `cached_urls` that
+  out visitor can read, adds `message_url` to message events in the
+  existing JSON, and adds the new URLs to the `cached_urls` that
   `NotifyCacheJob` clears from Varnish.
 
 `lib/customstates.rb` and `lib/help_page_history.rb` are not required by
