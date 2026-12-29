@@ -19,6 +19,10 @@ RSpec.describe 'JSON for a single message', type: :request do
 
   before { stub_message_json_setting(true) }
 
+  def host_url(path)
+    "http://#{AlaveteliConfiguration.domain}#{path}"
+  end
+
   it 'is still needed, as the host does not have its own' do
     host_controller = Rails.root.join('app/controllers/request_messages_controller.rb')
 
@@ -114,6 +118,21 @@ RSpec.describe 'JSON for a single message', type: :request do
   context 'with attachments' do
     let(:message) { FactoryBot.create(:incoming_message, :with_pdf_attachment) }
     let(:attachment) { message.get_attachments_for_display.first }
+    let(:path) { "/request/#{message.info_request.url_title}/incoming/#{message.id}.json" }
+
+    it 'links to each public attachment' do
+      get path
+      expect(json['attachments'].map { |a| a['url'] }).to eq(
+        [host_url("/request/#{message.info_request.url_title}/response/#{message.id}/attach/" \
+                  "#{attachment.url_part_number}/#{attachment.display_filename}")]
+      )
+    end
+
+    it 'leaves out a hidden attachment' do
+      attachment.update!(prominence: 'hidden', prominence_reason: 'private')
+      get path
+      expect(json['attachments']).to be_empty
+    end
 
     it 'is cleared from Varnish when an attachment changes' do
       expect(attachment.cached_urls).to include(message.info_request.cached_messages_pattern)

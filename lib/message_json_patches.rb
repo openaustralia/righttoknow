@@ -19,6 +19,10 @@ module MessageJson
     AlaveteliConfiguration.get('ENABLE_MESSAGE_JSON', false)
   end
 
+  def self.routes
+    Rails.application.routes.url_helpers
+  end
+
   # Only includes what a signed out visitor can read on the request page
   module IncomingMessageJson
     def json_for_api
@@ -26,7 +30,8 @@ module MessageJson
         id: id,
         sent_at: sent_at,
         from_name: safe_from_name,
-        body: body_for_api
+        body: body_for_api,
+        attachments: public_attachments.map(&:json_for_api)
       }
     end
 
@@ -39,6 +44,10 @@ module MessageJson
       get_main_body_text_unfolded.strip
     rescue FoiAttachment::MissingAttachment
       ''
+    end
+
+    def public_attachments
+      get_attachments_for_display.select { |a| Ability.guest.can?(:read, a) }
     end
   end
 
@@ -56,8 +65,24 @@ module MessageJson
     end
   end
 
-  # Hiding an attachment can change the text of its message
+  # An attachment's details and download link
   module AttachmentJson
+    def json_for_api
+      {
+        id: id,
+        filename: display_filename,
+        content_type: content_type,
+        display_size: display_size,
+        url: MessageJson.routes.get_attachment_url(
+          host: AlaveteliConfiguration.domain,
+          request_url_title: info_request.url_title,
+          incoming_message_id: incoming_message_id,
+          part: url_part_number,
+          file_name: display_filename
+        )
+      }
+    end
+
     def cached_urls
       super + [info_request.cached_messages_pattern]
     end
