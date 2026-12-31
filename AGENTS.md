@@ -120,6 +120,22 @@ bundle exec rubocop
 `.rubocop_todo.yml` holds a shrinking baseline of pre-existing offences; new
 code should not add to it, and it's worth clearing entries you touch anyway.
 
+## Writing specs
+
+Follow [Better Specs](https://www.betterspecs.org/) in new specs, and in the
+examples you change. In particular:
+
+- Name the method in `describe`: `.finish` for a class method, `#finish` for an
+  instance method.
+- Start each `context` with "when", "with" or "without".
+- Keep descriptions under 40 characters, in the present tense, without "should".
+- Check one thing per example. Slow specs, such as request specs, can check
+  several.
+- Use `subject` and `let` rather than instance variables.
+
+Many older specs don't follow this yet. Leave them alone unless you're changing
+them anyway.
+
 ## Architecture
 
 ### Theme loading (`lib/alavetelitheme.rb`)
